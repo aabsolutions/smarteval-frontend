@@ -83,6 +83,14 @@ export class AssessmentsService {
     return this.http.patch(`/api/assessment-attempts/${attemptId}/archive`, {});
   }
 
+  annulAttempt(attemptId: string, reason: string, grade: number): Observable<any> {
+    return this.http.patch(`/api/assessment-attempts/${attemptId}/annul`, { reason, grade });
+  }
+
+  unannulAttempt(attemptId: string): Observable<any> {
+    return this.http.patch(`/api/assessment-attempts/${attemptId}/unannul`, {});
+  }
+
   getArchivedAttempts(assessmentId: string): Observable<any> {
     return this.http.get(`/api/assessment-attempts/${assessmentId}/archived`);
   }

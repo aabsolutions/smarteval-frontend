@@ -15,6 +15,7 @@ import { forkJoin } from 'rxjs';
 import { BreadcrumbComponent } from '@shared/components/breadcrumb/breadcrumb.component';
 import { AssessmentsService } from '../assessments.service';
 import Swal from 'sweetalert2';
+import { annulledGradeOf, buildAnnulmentPdfBlock } from '@shared/annulment-pdf';
 import * as pdfMakeLib from 'pdfmake/build/pdfmake';
 import * as pdfFontsLib from 'pdfmake/build/vfs_fonts';
 
@@ -215,6 +216,85 @@ export class AssessmentResultsComponent implements OnInit {
     this.router.navigate(['/teacher/assessments']);
   }
 
+  annulAttempt(element: any) {
+    const escape = (v: string) => (v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    const currentReason = element.isAnnulled ? escape(element.annulmentReason) : '';
+    const currentGrade = element.isAnnulled ? formatNumber(annulledGradeOf(element), 'en-US', '1.0-2') : '';
+    const originalScore = element.isAnnulled ? element.originalScore : element.score;
+    const originalOver10 = element.maxScore > 0 ? ((originalScore ?? 0) / element.maxScore) * 10 : 0;
+
+    Swal.fire({
+      title: element.isAnnulled ? 'Editar anulación' : '¿Anular este intento?',
+      html: `
+        <p class="text-start mb-2">Estudiante: <strong>${escape(element.student?.name || 'N/A')}</strong><br>
+        Nota calculada: <strong>${formatNumber(originalOver10, 'en-US', '1.0-2')} / 10</strong>
+        (${formatNumber(originalScore ?? 0, 'en-US', '1.0-2')} / ${formatNumber(element.maxScore, 'en-US', '1.0-2')} pts)</p>
+        <label for="annul-reason" class="d-block text-start fw-bold mt-3">Motivo de la anulación</label>
+        <textarea id="annul-reason" class="swal2-textarea m-0 w-100" placeholder="Ej: copia detectada durante la evaluación">${currentReason}</textarea>
+        <label for="annul-grade" class="d-block text-start fw-bold mt-3">Calificación asignada (sobre 10)</label>
+        <input id="annul-grade" type="number" class="swal2-input m-0 w-100" min="0" max="10" step="0.01" value="${currentGrade}">
+      `,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: element.isAnnulled ? 'Guardar cambios' : 'Sí, anular',
+      cancelButtonText: 'Cancelar',
+      focusConfirm: false,
+      preConfirm: () => {
+        const reason = (document.getElementById('annul-reason') as HTMLTextAreaElement).value.trim();
+        const gradeRaw = (document.getElementById('annul-grade') as HTMLInputElement).value;
+        const grade = Number(gradeRaw);
+        if (!reason) {
+          Swal.showValidationMessage('El motivo es obligatorio');
+          return false;
+        }
+        if (gradeRaw === '' || !Number.isFinite(grade) || grade < 0 || grade > 10) {
+          Swal.showValidationMessage('La calificación debe estar entre 0 y 10');
+          return false;
+        }
+        return { reason, grade };
+      }
+    }).then((result) => {
+      if (result.isConfirmed && result.value) {
+        this.assessmentsService.annulAttempt(element._id, result.value.reason, result.value.grade).subscribe({
+          next: () => {
+            Swal.fire('¡Anulado!', 'El intento quedó anulado con la calificación asignada.', 'success');
+            this.loadData();
+          },
+          error: (err) => Swal.fire('Error', err?.error?.message || 'No se pudo anular el intento.', 'error')
+        });
+      }
+    });
+  }
+
+  unannulAttempt(element: any) {
+    Swal.fire({
+      title: '¿Deshacer la anulación?',
+      text: 'Se restaurará la nota calculada originalmente y se quitará el motivo.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Sí, deshacer',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.assessmentsService.unannulAttempt(element._id).subscribe({
+          next: () => {
+            Swal.fire('¡Listo!', 'La anulación fue revertida.', 'success');
+            this.loadData();
+          },
+          error: (err) => Swal.fire('Error', err?.error?.message || 'No se pudo revertir la anulación.', 'error')
+        });
+      }
+    });
+  }
+
+  annulledGrade(element: any): number {
+    return annulledGradeOf(element);
+  }
+
   gradePaper(element: any) {
     this.router.navigate(['/teacher/paper-grading', element._id]);
   }
@@ -368,6 +448,9 @@ export class AssessmentResultsComponent implements OnInit {
       },
       margin: [0, 0, 0, 20]
     });
+
+    const annulmentBlock = buildAnnulmentPdfBlock(attempt);
+    if (annulmentBlock) content.push(annulmentBlock);
 
     // Results summary cards (horizontal table)
     const formattedScore = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(element.score);

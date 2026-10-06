@@ -6,6 +6,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { StudentAssessmentsService } from '../services/student-assessments.service';
+import { annulledGradeOf } from '@shared/annulment-pdf';
 
 @Component({
   selector: 'app-assessment-results',
@@ -117,6 +118,10 @@ export class AssessmentResultsComponent implements OnInit, OnDestroy {
 
   get isApproved() {
     return (this.attempt.score / this.attempt.maxScore) >= 0.7; // Changed to 70% per user request previously
+  }
+
+  get annulledGrade() {
+    return annulledGradeOf(this.attempt);
   }
 
   goBack() {

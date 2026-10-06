@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { HttpClient } from '@angular/common/http';
+import { buildAnnulmentPdfBlock } from '@shared/annulment-pdf';
 import { BreadcrumbComponent } from '@shared/components/breadcrumb/breadcrumb.component';
 
 @Component({
@@ -66,6 +67,7 @@ import { BreadcrumbComponent } from '@shared/components/breadcrumb/breadcrumb.co
                           {{row.score | number:'1.0-2'}}/{{row.maxScore | number:'1.0-2'}} pts
                         </span>
                         <small class="text-muted ms-1">({{(row.score / row.maxScore) * 100 | number:'1.0-0'}}%)</small>
+                        <span *ngIf="row.isAnnulled" class="badge bg-danger ms-1" [title]="'Anulado: ' + row.annulmentReason">ANULADO</span>
                       </td>
                     </ng-container>
 
@@ -252,6 +254,9 @@ export class MyResultsComponent implements OnInit {
       },
       margin: [0, 0, 0, 20]
     });
+
+    const annulmentBlock = buildAnnulmentPdfBlock(attempt);
+    if (annulmentBlock) content.push(annulmentBlock);
 
     // Results summary cards
     const formattedScore = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(attempt.score);

@@ -5,6 +5,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpClient } from '@angular/common/http';
+import { buildAnnulmentPdfBlock } from '@shared/annulment-pdf';
 
 @Component({
   selector: 'app-student-progress-dialog',
@@ -41,6 +42,7 @@ import { HttpClient } from '@angular/common/http';
               {{row.score | number:'1.0-2'}}/{{row.maxScore | number:'1.0-2'}}
             </span>
             <small class="text-muted ms-1">({{(row.score / row.maxScore) * 100 | number:'1.0-0'}}%)</small>
+            <span *ngIf="row.isAnnulled" class="badge bg-danger ms-1" [title]="'Anulado: ' + row.annulmentReason">ANULADO</span>
           </td>
         </ng-container>
 
@@ -234,6 +236,9 @@ export class StudentProgressDialogComponent implements OnInit {
       },
       margin: [0, 0, 0, 20]
     });
+
+    const annulmentBlock = buildAnnulmentPdfBlock(attempt);
+    if (annulmentBlock) content.push(annulmentBlock);
 
     // Results summary cards
     const formattedScore = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(attempt.score);

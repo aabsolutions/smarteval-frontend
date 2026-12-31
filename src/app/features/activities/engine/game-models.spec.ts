@@ -8,6 +8,7 @@ import {
   buildQuiz,
   BuildResult,
   buildSort,
+  buildTrueFalse,
   buildWheel,
   letterKey,
 } from './game-models';
@@ -124,6 +125,23 @@ describe('game-models', () => {
     ]);
     expect('reason' in buildSort({ contentType: 'groups', content: [{ category: 'A', items: ['x'] }] }, options())).toBeTrue();
     expect('reason' in buildSort(pairs(5), options())).toBeTrue();
+  });
+
+  it('verdadero/falso propone respuestas coherentes, mitad y mitad', () => {
+    const rounds = modelOf(buildTrueFalse(pairs(10), options()));
+    expect(rounds.filter((round) => round.isTrue).length).toBe(5);
+    rounds.forEach((round) => {
+      expect(round.candidate === `R${round.ref}`).toBe(round.isTrue);
+      expect(round.isPlain).toBeFalse();
+    });
+  });
+
+  it('verdadero/falso muestra sola la pregunta que ya era de ese tipo', () => {
+    const [round] = modelOf(buildTrueFalse({
+      contentType: 'questions',
+      content: [{ statement: 'El sol es frío', options: ['Verdadero', 'Falso'], correctAnswers: ['Falso'] }],
+    }, options()));
+    expect(round).toEqual(jasmine.objectContaining({ candidate: 'Verdadero', isPlain: true, isTrue: false }));
   });
 
   it('ahorcado ignora tildes, distingue la ñ y muestra lo que no es letra', () => {

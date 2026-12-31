@@ -1,6 +1,7 @@
 import { InputSignal, OutputEmitterRef, Type } from '@angular/core';
 import {
   buildAnagram,
+  buildBox,
   buildHangman,
   buildMatch,
   buildMemory,
@@ -8,6 +9,7 @@ import {
   buildQuiz,
   BuildResult,
   buildSort,
+  buildTrueFalse,
   buildWheel,
   PlayAnswer,
 } from '../engine/game-models';
@@ -34,7 +36,7 @@ export interface GameTemplate {
   key: string;
   label: string;
   description: string;
-  /** Sin puntaje no hay timer ni pantalla final (ruleta). */
+  /** Sin puntaje no hay timer ni pantalla final (ruleta, cartas). */
   scored: boolean;
   build: (activity: ActivityContent, options: BuildOptions) => BuildResult<unknown>;
   load: () => Promise<Type<GameComponent>>;
@@ -49,6 +51,22 @@ export const TEMPLATES: readonly GameTemplate[] = [
     scored: true,
     build: buildQuiz,
     load: () => import('./quiz/quiz-game.component').then((m) => m.QuizGameComponent),
+  },
+  {
+    key: 'truefalse',
+    label: 'Verdadero o falso',
+    description: 'Decidir si cada respuesta es correcta',
+    scored: true,
+    build: buildTrueFalse,
+    load: () => import('./truefalse/truefalse-game.component').then((m) => m.TrueFalseGameComponent),
+  },
+  {
+    key: 'box',
+    label: 'Abrir la caja',
+    description: 'Elegir una caja y responder lo que esconde',
+    scored: true,
+    build: buildBox,
+    load: () => import('./box/box-game.component').then((m) => m.BoxGameComponent),
   },
   {
     key: 'match',
@@ -97,6 +115,15 @@ export const TEMPLATES: readonly GameTemplate[] = [
     scored: false,
     build: buildWheel,
     load: () => import('./wheel/wheel-game.component').then((m) => m.WheelGameComponent),
+  },
+  {
+    key: 'cards',
+    label: 'Cartas al azar',
+    description: 'Sacar cartas de un mazo, sin repetir',
+    scored: false,
+    // Un mazo se mezcla siempre, aunque el docente haya pedido respetar el orden.
+    build: (activity, options) => buildWheel(activity, { ...options, shuffle: true }),
+    load: () => import('./cards/cards-game.component').then((m) => m.CardsGameComponent),
   },
 ];
 

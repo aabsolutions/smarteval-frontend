@@ -8,7 +8,9 @@ import { GameComponent, GameProgress } from '../template-registry';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./quiz-game.component.css'],
   template: `
-    <p class="qz-count">Pregunta {{ index() + 1 }} de {{ model().length }}</p>
+    @if (model().length > 1) {
+      <p class="qz-count">Pregunta {{ index() + 1 }} de {{ model().length }}</p>
+    }
     <h2 class="qz-statement">{{ round().statement }}</h2>
     @if (round().imageUrl; as url) {
       <img class="qz-image" [src]="url" alt="Imagen de la pregunta" />
@@ -39,7 +41,7 @@ import { GameComponent, GameProgress } from '../template-registry';
     <div class="qz-footer" aria-live="polite">
       @if (revealed()) {
         <strong>{{ isCorrect() ? '¡Correcto!' : 'Incorrecto' }}</strong>
-        <button type="button" class="qz-next" (click)="next()">{{ isLast() ? 'Ver resultado' : 'Siguiente' }}</button>
+        <button type="button" class="qz-next" (click)="next()">{{ isLast() ? finishLabel() : 'Siguiente' }}</button>
       } @else if (multiple()) {
         <button type="button" class="qz-next" [disabled]="selected().length === 0" (click)="confirm()">Confirmar</button>
       }
@@ -48,6 +50,8 @@ import { GameComponent, GameProgress } from '../template-registry';
 })
 export class QuizGameComponent implements GameComponent {
   readonly model = input.required<QuizRound[]>();
+  /** Lo cambia el juego que usa el quiz por dentro (abrir la caja). */
+  readonly finishLabel = input('Ver resultado');
   readonly progress = output<GameProgress>();
   readonly answered = output<PlayAnswer>();
   readonly finished = output<void>();

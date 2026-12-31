@@ -209,6 +209,68 @@ describe('ActivityPlayerComponent', () => {
     ]);
   });
 
+  it('verdadero/falso: rechazar una respuesta equivocada suma', async () => {
+    const completed: PlayAnswer[][] = [];
+    fixture.componentInstance.completed.subscribe((value) => completed.push(value));
+    fixture.componentRef.setInput('templateKey', 'truefalse');
+    fixture.detectChanges();
+    await start('app-truefalse-game');
+    // Con dos rondas hay una verdadera y una falsa: se aciertan las dos.
+    const expected: PlayAnswer[] = [];
+    for (const [ref, country] of [['0', 'Perú'], ['1', 'Chile']]) {
+      expect(root().textContent).toContain(country);
+      const candidate = root().querySelector('.tf-candidate strong')!.textContent!.trim();
+      const isTrue = candidate === answers[country];
+      expected.push({ ref, values: [candidate, isTrue ? 'V' : 'F'] });
+      button(isTrue ? '✔ Verdadero' : '✘ Falso').click();
+      fixture.detectChanges();
+      button(ref === '0' ? 'Siguiente' : 'Ver resultado').click();
+      fixture.detectChanges();
+    }
+    expect(expected.map((answer) => answer.values[1]).sort()).toEqual(['F', 'V']);
+    expect(root().textContent).toContain('2 / 2');
+    expect(completed[0]).toEqual(expected);
+  });
+
+  it('abrir la caja: se eligen en cualquier orden y cada una se responde una vez', async () => {
+    const completed: PlayAnswer[][] = [];
+    fixture.componentInstance.completed.subscribe((value) => completed.push(value));
+    fixture.componentRef.setInput('templateKey', 'box');
+    fixture.detectChanges();
+    await start('app-box-game');
+    for (const box of ['2', '1']) {
+      button(box).click();
+      fixture.detectChanges();
+      button('Lima').click(); // correcta solo para Perú, la caja 1
+      fixture.detectChanges();
+      button('Volver a las cajas').click();
+      fixture.detectChanges();
+      expect(button(box).disabled).toBeTrue();
+    }
+    button('Ver resultado').click();
+    fixture.detectChanges();
+    expect(root().textContent).toContain('1 / 2');
+    expect(completed[0]).toEqual([{ ref: '1', values: ['Lima'] }, { ref: '0', values: ['Lima'] }]);
+  });
+
+  it('cartas: saca todo el mazo sin repetir y se puede volver a mezclar', async () => {
+    fixture.componentRef.setInput('activity', { contentType: 'items', content: [{ text: 'a' }, { text: 'b' }, { text: 'c' }] });
+    fixture.componentRef.setInput('templateKey', 'cards');
+    fixture.detectChanges();
+    await start('app-cards-game');
+    const drawn: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      button('Sacar carta').click();
+      fixture.detectChanges();
+      drawn.push(root().querySelector('.cd-card')!.textContent!.trim());
+    }
+    expect(drawn.sort()).toEqual(['a', 'b', 'c']);
+    expect(button('Sacar carta').disabled).toBeTrue();
+    button('Mezclar de nuevo').click();
+    fixture.detectChanges();
+    expect(root().textContent).toContain('Quedan 3');
+  });
+
   it('al cambiar de plantilla descarta la partida en curso', async () => {
     await start('app-quiz-game');
     fixture.componentRef.setInput('templateKey', 'wheel');

@@ -29,6 +29,18 @@ export interface QuizRound {
   imageUrl?: string;
 }
 
+export interface TrueFalseRound {
+  ref: string;
+  statement: string;
+  /** Respuesta propuesta: el jugador dice si es correcta. */
+  candidate: string;
+  /** La pregunta ya era de verdadero/falso: se muestra el enunciado solo. */
+  isPlain: boolean;
+  isTrue: boolean;
+  correct: string[];
+  imageUrl?: string;
+}
+
 export interface MatchCard {
   id: number;
   text: string;
@@ -86,6 +98,7 @@ export interface AnagramRound {
 }
 
 const ALPHABET = [...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'];
+const MAX_BOXES = 50;
 const MAX_DISTRACTORS = 3;
 const MAX_BOARD_PAIRS = 6;
 const MAX_MEMORY_PAIRS = 8;
@@ -180,6 +193,32 @@ export function buildQuiz(activity: ActivityContent, { shuffle, rng }: BuildOpti
 
   if (rounds.length === 0) return { reason: 'Agregá al menos una pregunta' };
   return { model: shuffle ? shuffled(rounds, rng) : rounds };
+}
+
+/** Sale de las rondas del quiz: mismo contenido, mismas refs, una sola opción a la vista. */
+export function buildTrueFalse(activity: ActivityContent, options: BuildOptions): BuildResult<TrueFalseRound[]> {
+  const quiz = buildQuiz(activity, options);
+  if ('reason' in quiz) return quiz;
+  // Mitad y mitad: con una moneda por ronda puede salir casi todo verdadero.
+  const wantTrue = shuffled(quiz.model.map((_, i) => i % 2 === 0), options.rng);
+  return {
+    model: quiz.model.map(({ ref, statement, options: all, correct, imageUrl }, i) => {
+      const base = { ref, statement, correct, imageUrl };
+      const plain = all.find((option) => option.toLowerCase() === 'verdadero');
+      if (plain && all.length === 2 && all.some((option) => option.toLowerCase() === 'falso')) {
+        return { ...base, candidate: plain, isPlain: true, isTrue: correct.includes(plain) };
+      }
+      const wrong = all.filter((option) => !correct.includes(option));
+      const isTrue = wantTrue[i] || wrong.length === 0;
+      return { ...base, candidate: shuffled(isTrue ? correct : wrong, options.rng)[0], isPlain: false, isTrue };
+    }),
+  };
+}
+
+export function buildBox(activity: ActivityContent, options: BuildOptions): BuildResult<QuizRound[]> {
+  const quiz = buildQuiz(activity, options);
+  if ('model' in quiz && quiz.model.length > MAX_BOXES) return { reason: `Admite hasta ${MAX_BOXES} preguntas` };
+  return quiz;
 }
 
 /** Al azar puede salir cada par en su fila, con la solución a la vista: se corre un lugar. */

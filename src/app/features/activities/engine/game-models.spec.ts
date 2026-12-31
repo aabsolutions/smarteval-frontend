@@ -1,0 +1,95 @@
+import { mulberry32 } from '../../word-clouds/engine/word-cloud-layout';
+import { ActivityContent } from '../models/activity.model';
+import { buildMatch, buildQuiz, BuildResult, buildWheel } from './game-models';
+
+function modelOf<T>(result: BuildResult<T>): T {
+  if ('reason' in result) throw new Error(result.reason);
+  return result.model;
+}
+
+const options = (shuffle = true) => ({ shuffle, rng: mulberry32(42) });
+const pairs = (count: number): ActivityContent => ({
+  contentType: 'pairs',
+  content: Array.from({ length: count }, (_, i) => ({ left: `L${i}`, right: `R${i}` })),
+});
+
+describe('game-models', () => {
+  it('con la misma semilla arma la misma partida', () => {
+    expect(buildQuiz(pairs(10), options())).toEqual(buildQuiz(pairs(10), options()));
+  });
+
+  it('quiz desde pares: opciones únicas que siempre incluyen la correcta', () => {
+    const rounds = modelOf(buildQuiz({
+      contentType: 'pairs',
+      content: [
+        { left: 'París', right: 'Francia' },
+        { left: 'Lyon', right: 'Francia' },
+        { left: 'Roma', right: 'Italia' },
+      ],
+    }, options()));
+    rounds.forEach((round) => {
+      expect(round.options).toContain(round.correct[0]);
+      expect([...round.options].sort()).toEqual(['Francia', 'Italia']);
+    });
+  });
+
+  it('quiz desde categorías no ofrece como error otra categoría válida', () => {
+    const rounds = modelOf(buildQuiz({
+      contentType: 'groups',
+      content: [
+        { category: 'Frutas', items: ['tomate'] },
+        { category: 'Rojos', items: ['tomate'] },
+        { category: 'Animales', items: ['perro'] },
+      ],
+    }, options(false)));
+    const tomato = rounds.filter((round) => round.statement.includes('tomate'));
+    expect(tomato.length).toBe(2);
+    tomato.forEach((round) => expect(round.options.length).toBe(2));
+  });
+
+  it('cada ref apunta a su elemento aunque se mezcle todo', () => {
+    const activity = pairs(20);
+    modelOf(buildQuiz(activity, options())).forEach((round) => expect(round.statement).toBe(`L${round.ref}`));
+    modelOf(buildMatch(activity, options())).forEach((board) =>
+      board.lefts.forEach((card) => expect(card.text).toBe(`L${card.ref}`)));
+    const groups = modelOf(buildQuiz({
+      contentType: 'groups',
+      content: [{ category: 'A', items: ['x', 'comun'] }, { category: 'B', items: ['comun', 'y'] }],
+    }, options()));
+    expect(groups.map((round) => round.ref).sort()).toEqual(['0:0', '1:1']);
+  });
+
+  it('sin mezclar respeta el orden del docente', () => {
+    expect(modelOf(buildQuiz(pairs(5), options(false))).map((r) => r.statement)).toEqual(['L0', 'L1', 'L2', 'L3', 'L4']);
+  });
+
+  it('unir parejas reparte todos los pares en tableros parejos', () => {
+    for (const count of [2, 6, 7, 13, 100]) {
+      const boards = modelOf(buildMatch(pairs(count), options()));
+      const sizes = boards.map((board) => board.lefts.length);
+      expect(sizes.reduce((a, b) => a + b, 0)).toBe(count);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(6);
+      expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
+      boards.forEach((board) =>
+        board.lefts.forEach((card) =>
+          expect(board.rights.some((right) => right.text === board.answers[card.id])).toBeTrue()));
+    }
+  });
+
+  it('unir parejas nunca muestra la solución alineada', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const [board] = modelOf(buildMatch(pairs(2), { shuffle: true, rng: mulberry32(seed) }));
+      expect(board.rights.every((card, row) => card.text === board.answers[board.lefts[row].id])).toBeFalse();
+    }
+  });
+
+  it('explica por qué una plantilla no se puede usar', () => {
+    expect('reason' in buildMatch({
+      contentType: 'questions',
+      content: [{ statement: 'a', options: ['1', '2'], correctAnswers: ['1', '2'] }],
+    }, options())).toBeTrue();
+    expect('reason' in buildQuiz({ contentType: 'words', content: [{ word: 'sol' }, { word: 'luna' }] }, options())).toBeTrue();
+    expect('reason' in buildWheel({ contentType: 'items', content: [{ text: 'a' }] }, options())).toBeTrue();
+    expect('reason' in buildQuiz({ contentType: 'questions', content: [] }, options())).toBeTrue();
+  });
+});

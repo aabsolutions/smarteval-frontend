@@ -1,0 +1,43 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <app-breadcrumb [title]="'Actividades'" [items]="['Docente']" [active_item]="'Actividades'"></app-breadcrumb>
+    </div>
+
+    <div class="al-header">
+      <h1>Mis actividades</h1>
+      <a class="al-btn al-btn--primary" routerLink="/teacher/activities/create">+ Nueva actividad</a>
+    </div>
+
+    @if (error) { <p class="al-error" role="alert">{{ error }}</p> }
+    @if (loading) {
+      <p>Cargando…</p>
+    } @else if (activities.length === 0 && !error) {
+      <p>Todavía no creaste ninguna. Cargás el contenido una vez y lo jugás con distintas plantillas.</p>
+    }
+
+    <div class="al-grid">
+      @for (activity of activities; track activity._id) {
+        <article class="al-card">
+          <h3>{{ activity.title }}</h3>
+          <p>{{ templateLabel(activity.templateKey) }} · {{ contentLabels[activity.contentType] }} ({{ activity.itemCount }})</p>
+          @if (activity.share) { <p>Compartida por link</p> }
+          <p>Modificada: {{ activity.updatedAt | date: 'dd/MM/yyyy' }}</p>
+          <div class="al-actions">
+            @if (confirmingId === activity._id) {
+              <span class="al-error">¿Eliminar "{{ activity.title }}"?</span>
+              <button type="button" class="al-btn al-btn--danger" [disabled]="busy" (click)="remove(activity._id)">Sí, eliminar</button>
+              <button type="button" class="al-btn" (click)="confirmingId = null">Cancelar</button>
+            } @else {
+              <a class="al-btn al-btn--primary" [routerLink]="['/activity/present', activity._id]">Proyectar</a>
+              <a class="al-btn" [routerLink]="['/teacher/activities', activity._id, 'share']">Compartir</a>
+              <a class="al-btn" [routerLink]="['/teacher/activities', activity._id, 'edit']">Editar</a>
+              <button type="button" class="al-btn" [disabled]="busy" (click)="duplicate(activity._id)">Duplicar</button>
+              <button type="button" class="al-btn al-btn--danger" (click)="confirmingId = activity._id">Eliminar</button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

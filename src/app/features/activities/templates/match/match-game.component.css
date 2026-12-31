@@ -1,0 +1,14 @@
+:host { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+.mt-info { margin: 0; color: #475569; }
+.mt-board { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.8rem, 5vw, 4rem); width: 100%; }
+.mt-column { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+.mt-card {
+  min-height: 60px; padding: 0.7rem 0.9rem; border: 3px solid #cbd5e1; border-radius: 12px; background: #ffffff; color: #0f172a;
+  font-size: clamp(0.9rem, 1.8vw, 1.3rem); overflow-wrap: anywhere; cursor: pointer;
+}
+.mt-card:hover:not(:disabled) { border-color: #2563eb; }
+.mt-card.is-selected { border-color: #2563eb; background: #dbeafe; }
+.mt-card.is-done { border-style: dashed; border-color: #15803d; background: #dcfce7; color: #14532d; cursor: default; }
+.mt-message { min-height: 1.5em; margin: 0; font-size: 1.1rem; color: #334155; text-align: center; overflow-wrap: anywhere; }
+.mt-next { padding: 0.7rem 1.4rem; border: none; border-radius: 10px; background: #2563eb; color: #ffffff; font-weight: 600; cursor: pointer; }
+button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }

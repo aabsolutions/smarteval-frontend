@@ -91,5 +91,19 @@ export const APP_ROUTE: Route[] = [
       }
     ]
   },
+  {
+    // Full-screen, fuera del layout con sidebar: proyector del docente
+    path: 'activity/present/:id',
+    canActivate: [AuthGuard],
+    data: {
+      role: [Role.Teacher],
+    },
+    loadComponent: () => import('./features/activities/pages/activity-present/activity-present.component').then(c => c.ActivityPresentComponent)
+  },
+  {
+    // Link público: SIN AuthGuard a propósito, se juega sin cuenta
+    path: 'play/:slug',
+    loadComponent: () => import('./features/activities/pages/activity-public/activity-public.component').then(c => c.ActivityPublicComponent)
+  },
   { path: '**', component: Page404Component },
 ];

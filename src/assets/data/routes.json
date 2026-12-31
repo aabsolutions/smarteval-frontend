@@ -191,6 +191,17 @@
           "badge": "Nuevo",
           "badgeClass": "badge bg-blue",
           "submenu": []
+        },
+        {
+          "path": "/teacher/activities",
+          "title": "Actividades",
+          "iconType": "feather",
+          "icon": "grid",
+          "class": "",
+          "groupTitle": false,
+          "badge": "Nuevo",
+          "badgeClass": "badge bg-blue",
+          "submenu": []
         }
       ]
     },

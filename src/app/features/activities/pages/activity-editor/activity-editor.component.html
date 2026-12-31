@@ -1,0 +1,172 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <app-breadcrumb
+        [title]="id ? 'Editar actividad' : 'Nueva actividad'"
+        [items]="['Docente', 'Actividades']"
+        [active_item]="id ? 'Editar' : 'Nueva'"
+      ></app-breadcrumb>
+    </div>
+
+    @if (loading) {
+      <p>Cargando…</p>
+    } @else if (loadFailed) {
+      <p class="ed-error" role="alert">{{ error }}</p>
+      <button type="button" class="ed-btn" (click)="back()">Volver</button>
+    } @else {
+      <div class="ed-panel">
+        <label class="ed-field">
+          Título
+          <input type="text" name="title" maxlength="120" [(ngModel)]="title" placeholder="Ej: Capitales de América" />
+        </label>
+        <div class="ed-row">
+          <label class="ed-field">
+            Tipo de contenido
+            <select name="contentType" [ngModel]="contentType" (ngModelChange)="changeType($event)">
+              @for (type of contentTypes; track type[0]) { <option [value]="type[0]">{{ type[1] }}</option> }
+            </select>
+          </label>
+          <label class="ed-field">
+            Tiempo total en segundos (0 = sin límite)
+            <input type="number" name="timer" min="0" max="3600" step="1" [(ngModel)]="settings.timerSeconds" />
+          </label>
+          <label class="ed-check">
+            <input type="checkbox" name="shuffle" [(ngModel)]="settings.shuffle" /> Mezclar el orden
+          </label>
+        </div>
+      </div>
+
+      <div class="ed-panel" (input)="refresh()" (change)="refresh()">
+        <h2>Contenido</h2>
+        @switch (contentType) {
+          @case ('questions') {
+            @for (row of draft.questions; track row; let i = $index) {
+              <fieldset class="ed-item">
+                <legend>Pregunta {{ i + 1 }}</legend>
+                <input type="text" [(ngModel)]="row.statement" maxlength="1000" placeholder="Enunciado" [attr.aria-label]="'Enunciado ' + (i + 1)" />
+                @if (row.imageUrl) { <img class="ed-thumb" [src]="row.imageUrl" alt="Imagen de la pregunta" /> }
+                @for (option of row.options; track option; let j = $index) {
+                  <div class="ed-line">
+                    <label class="ed-check"><input type="checkbox" [(ngModel)]="option.correct" /> Correcta</label>
+                    <input type="text" [(ngModel)]="option.text" maxlength="300" [placeholder]="'Opción ' + (j + 1)" [attr.aria-label]="'Opción ' + (j + 1)" />
+                    <button type="button" class="ed-btn" [disabled]="row.options.length <= 2" (click)="removeOption(row, j)" [attr.aria-label]="'Quitar opción ' + (j + 1)">✕</button>
+                  </div>
+                }
+                <div class="ed-line">
+                  <button type="button" class="ed-btn" [disabled]="row.options.length >= 10" (click)="addOption(row)">+ Opción</button>
+                  <button type="button" class="ed-btn ed-btn--danger" (click)="removeRow(i)">Quitar pregunta</button>
+                </div>
+              </fieldset>
+            }
+          }
+          @case ('pairs') {
+            @for (row of draft.pairs; track row; let i = $index) {
+              <div class="ed-line">
+                <span>{{ i + 1 }}</span>
+                <input type="text" [(ngModel)]="row.left" maxlength="300" placeholder="Lado A" [attr.aria-label]="'Lado A ' + (i + 1)" />
+                <input type="text" [(ngModel)]="row.right" maxlength="300" placeholder="Lado B" [attr.aria-label]="'Lado B ' + (i + 1)" />
+                <button type="button" class="ed-btn" (click)="removeRow(i)" [attr.aria-label]="'Quitar par ' + (i + 1)">✕</button>
+              </div>
+            }
+          }
+          @case ('groups') {
+            @for (row of draft.groups; track row; let i = $index) {
+              <fieldset class="ed-item">
+                <legend>Categoría {{ i + 1 }}</legend>
+                <input type="text" [(ngModel)]="row.category" maxlength="300" placeholder="Nombre" [attr.aria-label]="'Categoría ' + (i + 1)" />
+                <textarea rows="4" [(ngModel)]="row.itemsText" placeholder="Un elemento por línea" [attr.aria-label]="'Elementos de la categoría ' + (i + 1)"></textarea>
+                <button type="button" class="ed-btn ed-btn--danger" (click)="removeRow(i)">Quitar categoría</button>
+              </fieldset>
+            }
+          }
+          @case ('words') {
+            @for (row of draft.words; track row; let i = $index) {
+              <div class="ed-line">
+                <span>{{ i + 1 }}</span>
+                <input type="text" [(ngModel)]="row.word" maxlength="30" placeholder="Palabra" [attr.aria-label]="'Palabra ' + (i + 1)" />
+                <input type="text" [(ngModel)]="row.hint" maxlength="300" placeholder="Pista" [attr.aria-label]="'Pista ' + (i + 1)" />
+                <button type="button" class="ed-btn" (click)="removeRow(i)" [attr.aria-label]="'Quitar palabra ' + (i + 1)">✕</button>
+              </div>
+            }
+          }
+          @case ('items') {
+            @for (row of draft.items; track row; let i = $index) {
+              <div class="ed-line">
+                <span>{{ i + 1 }}</span>
+                <input type="text" [(ngModel)]="row.text" maxlength="300" placeholder="Texto" [attr.aria-label]="'Elemento ' + (i + 1)" />
+                <button type="button" class="ed-btn" (click)="removeRow(i)" [attr.aria-label]="'Quitar elemento ' + (i + 1)">✕</button>
+              </div>
+            }
+          }
+        }
+        <div class="ed-line">
+          <button type="button" class="ed-btn" [disabled]="draft[contentType].length >= 100" (click)="addRow()">+ Agregar</button>
+          @if (importableType) {
+            <button type="button" class="ed-btn" [attr.aria-expanded]="bankOpen" (click)="toggleBank()">
+              {{ bankOpen ? 'Cerrar banco' : 'Importar del banco' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (bankOpen && importableType) {
+        <div class="ed-panel">
+          <h2>Banco de preguntas</h2>
+          @if (bankLoading) {
+            <p>Cargando…</p>
+          } @else if (importableQuestions.length === 0) {
+            <p>No tenés preguntas compatibles con este tipo de contenido.</p>
+          } @else {
+            <div class="ed-bank">
+              @for (question of importableQuestions; track question._id) {
+                <label class="ed-check">
+                  <input type="checkbox" [checked]="selectedIds.has(question._id)" (change)="toggleQuestion(question._id)" />
+                  {{ question.statement }}
+                </label>
+              }
+            </div>
+            <button type="button" class="ed-btn ed-btn--primary" [disabled]="selectedIds.size === 0 || selectedIds.size > 100" (click)="importSelected()">
+              Importar ({{ selectedIds.size }})
+            </button>
+          }
+          @if (skipped.length > 0) {
+            <div role="status">
+              <p>No se pudieron importar {{ skipped.length }}:</p>
+              <ul>@for (entry of skipped; track entry.questionId) { <li>{{ entry.statement }} ({{ entry.reason }})</li> }</ul>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="ed-panel">
+        <h2>Plantilla</h2>
+        <div class="ed-templates" role="radiogroup" aria-label="Plantilla">
+          @for (template of templates; track template.key) {
+            <label class="ed-template" [class.is-active]="template.key === templateKey" [class.is-off]="template.reason">
+              <input type="radio" name="template" [value]="template.key" [(ngModel)]="templateKey" [disabled]="!!template.reason" />
+              <strong>{{ template.label }}</strong>
+              <small>{{ template.reason ?? template.description }}</small>
+            </label>
+          }
+        </div>
+        <button type="button" class="ed-btn" [disabled]="!preview && !!blocker" (click)="togglePreview()">
+          {{ preview ? 'Cerrar vista previa' : 'Vista previa' }}
+        </button>
+        @if (preview) {
+          <div class="ed-preview">
+            <app-activity-player [activity]="preview.activity" [settings]="preview.settings" [templateKey]="preview.templateKey" />
+          </div>
+        }
+      </div>
+
+      @if (error) { <p class="ed-error" role="alert">{{ error }}</p> }
+      @if (blocker || !title.trim()) { <p class="ed-hint">Para guardar: {{ blocker ?? 'poné un título' }}</p> }
+      <div class="ed-line">
+        <button type="button" class="ed-btn ed-btn--primary" [disabled]="!canSave" (click)="save()">
+          {{ saving ? 'Guardando…' : 'Guardar' }}
+        </button>
+        <button type="button" class="ed-btn" (click)="back()">Cancelar</button>
+      </div>
+    }
+  </div>
+</section>

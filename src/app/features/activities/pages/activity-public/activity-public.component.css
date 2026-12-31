@@ -1,0 +1,13 @@
+:host { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; min-height: 100vh; padding: 1.5rem 1rem; background: #f1f5f9; }
+h1 { margin: 0; font-size: clamp(1.4rem, 4vw, 2.2rem); color: #0f172a; text-align: center; overflow-wrap: anywhere; }
+.pb-panel { display: flex; flex-direction: column; gap: 0.8rem; width: min(100%, 440px); padding: 1.4rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; color: #334155; }
+.pb-panel label { font-size: 1.1rem; }
+.pb-panel input { width: 100%; padding: 0.8rem; border: 2px solid #cbd5e1; border-radius: 10px; background: #ffffff; color: #0f172a; font-size: 1.1rem; }
+.pb-panel h2 { margin: 0; font-size: 1.1rem; color: #0f172a; }
+.pb-panel ol { margin: 0; padding-left: 1.6rem; }
+/* El tema global quita los números de las listas, y acá son el puesto. */
+.pb-panel li { display: list-item; padding: 0.3rem 0; list-style: decimal; }
+.pb-panel li span:first-child { font-weight: 600; margin-right: 0.6rem; }
+.pb-notice { margin: 0; color: #334155; text-align: center; }
+.pb-btn { padding: 0.8rem 1.6rem; border: none; border-radius: 10px; background: #2563eb; color: #ffffff; font-size: 1.05rem; font-weight: 600; cursor: pointer; }
+.pb-btn:disabled { opacity: 0.5; cursor: default; }

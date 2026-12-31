@@ -1,6 +1,16 @@
 import { mulberry32 } from '../../word-clouds/engine/word-cloud-layout';
 import { ActivityContent } from '../models/activity.model';
-import { buildMatch, buildMemory, buildQuiz, BuildResult, buildSort, buildWheel } from './game-models';
+import {
+  buildAnagram,
+  buildHangman,
+  buildMatch,
+  buildMemory,
+  buildQuiz,
+  BuildResult,
+  buildSort,
+  buildWheel,
+  letterKey,
+} from './game-models';
 
 function modelOf<T>(result: BuildResult<T>): T {
   if ('reason' in result) throw new Error(result.reason);
@@ -114,6 +124,31 @@ describe('game-models', () => {
     ]);
     expect('reason' in buildSort({ contentType: 'groups', content: [{ category: 'A', items: ['x'] }] }, options())).toBeTrue();
     expect('reason' in buildSort(pairs(5), options())).toBeTrue();
+  });
+
+  it('ahorcado ignora tildes, distingue la ñ y muestra lo que no es letra', () => {
+    expect(['á', 'Ü', 'ñ', 'n\u0303', 'n'].map(letterKey)).toEqual(['A', 'U', 'Ñ', 'Ñ', 'N']);
+    const { keys, rounds } = modelOf(buildHangman({
+      contentType: 'words',
+      content: [{ word: 'Ñandú 2-a' }, { word: 'Ωmega' }],
+    }, options(false)));
+    expect(rounds[0].cells.map((cell) => cell.key)).toEqual(['Ñ', 'A', 'N', 'D', 'U', null, null, null, 'A']);
+    rounds.forEach((round) => round.cells.forEach((cell) => {
+      if (cell.key) expect(keys).toContain(cell.key);
+    }));
+  });
+
+  it('anagrama conserva las letras, deja fijos los espacios y nunca sale resuelto', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const [round] = modelOf(buildAnagram(
+        { contentType: 'words', content: [{ word: 'té a' }] },
+        { shuffle: false, rng: mulberry32(seed) },
+      ));
+      expect(round.cells).toEqual([null, null, ' ', null]);
+      expect([...round.tiles].sort()).toEqual([...round.solution].sort());
+      expect(round.tiles).not.toEqual(round.solution);
+    }
+    expect('reason' in buildAnagram({ contentType: 'words', content: [{ word: 'aa' }] }, options())).toBeTrue();
   });
 
   it('explica por qué una plantilla no se puede usar', () => {

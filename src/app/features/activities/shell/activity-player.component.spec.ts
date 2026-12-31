@@ -138,6 +138,77 @@ describe('ActivityPlayerComponent', () => {
     ]);
   });
 
+  const type = (text: string, target: EventTarget = document.body) => {
+    for (const key of text) {
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      fixture.detectChanges();
+    }
+  };
+
+  it('ahorcado: gana con teclado o clics, pierde a los seis errores', async () => {
+    const completed: PlayAnswer[][] = [];
+    fixture.componentInstance.completed.subscribe((value) => completed.push(value));
+    fixture.componentRef.setInput('activity', { contentType: 'words', content: [{ word: 'ñandú', hint: 'ave' }, { word: 'sol' }] });
+    fixture.componentRef.setInput('templateKey', 'hangman');
+    fixture.detectChanges();
+    await start('app-hangman-game');
+
+    const field = root().appendChild(document.createElement('input'));
+    type('xyzwqk', field); // escribir en un campo no juega
+    field.remove();
+    type('ñan');
+    button('D').click();
+    fixture.detectChanges();
+    expect(root().textContent).not.toContain('Siguiente palabra');
+    type('uxyzwqk'); // después de ganar las teclas no cuentan
+    button('Siguiente palabra').click();
+    fixture.detectChanges();
+    type('xxyzwq');
+    expect(root().textContent).not.toContain('Ver resultado');
+    type('k');
+    button('Ver resultado').click();
+    fixture.detectChanges();
+    expect(root().textContent).toContain('1 / 2');
+    expect(completed[0]).toEqual([{ ref: '0', values: ['ñandú'] }, { ref: '1', values: [] }]);
+  });
+
+  it('anagrama: solo suma acertar de primera y se puede ver la respuesta', async () => {
+    const completed: PlayAnswer[][] = [];
+    fixture.componentInstance.completed.subscribe((value) => completed.push(value));
+    fixture.componentRef.setInput('activity', { contentType: 'words', content: [{ word: 'té a' }, { word: 'sol' }, { word: 'luz' }] });
+    fixture.componentRef.setInput('templateKey', 'anagram');
+    fixture.detectChanges();
+    await start('app-anagram-game');
+
+    type('tea');
+    button('Comprobar').click();
+    fixture.detectChanges();
+    button('Siguiente palabra').click();
+    fixture.detectChanges();
+    type('slo');
+    button('Comprobar').click();
+    fixture.detectChanges();
+    for (const key of ['Backspace', 'Backspace']) {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    }
+    type('ol');
+    button('Comprobar').click();
+    fixture.detectChanges();
+    button('Siguiente palabra').click();
+    fixture.detectChanges();
+    button('Ver respuesta').click();
+    fixture.detectChanges();
+    expect(Array.from(root().querySelectorAll('.an-tile')).map((tile) => tile.textContent!.trim()).join('')).toBe('LUZ');
+    button('Ver resultado').click();
+    fixture.detectChanges();
+    expect(root().textContent).toContain('1 / 3');
+    expect(completed[0]).toEqual([
+      { ref: '0', values: ['té a'] },
+      { ref: '1', values: ['SLO'] },
+      { ref: '2', values: [] },
+    ]);
+  });
+
   it('al cambiar de plantilla descarta la partida en curso', async () => {
     await start('app-quiz-game');
     fixture.componentRef.setInput('templateKey', 'wheel');

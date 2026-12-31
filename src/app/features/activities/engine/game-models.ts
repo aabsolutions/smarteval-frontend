@@ -62,6 +62,30 @@ export interface SortModel {
   rounds: SortChip[][];
 }
 
+export interface HangmanRound {
+  ref: string;
+  word: string;
+  hint?: string;
+  /** `key` es la tecla que destapa la letra; null si se muestra desde el inicio. */
+  cells: { char: string; key: string | null }[];
+}
+
+export interface HangmanModel {
+  keys: string[];
+  rounds: HangmanRound[];
+}
+
+export interface AnagramRound {
+  ref: string;
+  word: string;
+  hint?: string;
+  /** Un espacio o guion queda fijo en su lugar; null es un hueco para una letra. */
+  cells: (string | null)[];
+  solution: string[];
+  tiles: string[];
+}
+
+const ALPHABET = [...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'];
 const MAX_DISTRACTORS = 3;
 const MAX_BOARD_PAIRS = 6;
 const MAX_MEMORY_PAIRS = 8;
@@ -246,6 +270,51 @@ export function buildSort(activity: ActivityContent, { rng }: BuildOptions): Bui
       rounds: evenChunks(shuffled(chips, rng), MAX_SORT_CHIPS),
     },
   };
+}
+
+/** Tecla de una letra: mayúscula y sin tilde. La Ñ se conserva porque es otra letra. */
+export function letterKey(char: string): string {
+  const upper = char.normalize('NFC').toUpperCase();
+  return upper === 'Ñ' ? upper : upper.normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+export function buildHangman(activity: ActivityContent, { shuffle, rng }: BuildOptions): BuildResult<HangmanModel> {
+  if (activity.contentType !== 'words') return { reason: 'Necesita contenido de tipo Palabras' };
+  if (activity.content.length === 0) return { reason: 'Agregá al menos una palabra' };
+  const rounds = activity.content.map(({ word, hint }, i) => ({
+    ref: `${i}`,
+    word,
+    hint,
+    cells: [...word.normalize('NFC')].map((char) => ({ char, key: /\p{L}/u.test(char) ? letterKey(char) : null })),
+  }));
+  // Letras de otros alfabetos: se suman las de toda la actividad para no delatar una palabra.
+  const used = rounds.flatMap((round) => round.cells.flatMap((cell) => cell.key ?? []));
+  const extra = unique(used).filter((key) => !ALPHABET.includes(key)).sort();
+  return { model: { keys: [...ALPHABET, ...extra], rounds: shuffle ? shuffled(rounds, rng) : rounds } };
+}
+
+/** Las letras se mezclan siempre; `shuffle` solo decide el orden de las palabras. */
+export function buildAnagram(activity: ActivityContent, { shuffle, rng }: BuildOptions): BuildResult<AnagramRound[]> {
+  if (activity.contentType !== 'words') return { reason: 'Necesita contenido de tipo Palabras' };
+  if (activity.content.length === 0) return { reason: 'Agregá al menos una palabra' };
+  const rounds = activity.content.map(({ word, hint }, i) => {
+    const chars = [...word.normalize('NFC').toUpperCase()];
+    const isFixed = (char: string) => /[' -]/.test(char);
+    const solution = chars.filter((char) => !isFixed(char));
+    const mixed = shuffled(solution, rng);
+    return {
+      ref: `${i}`,
+      word,
+      hint,
+      cells: chars.map((char) => (isFixed(char) ? char : null)),
+      solution,
+      // Al azar puede salir ya resuelta: con dos letras distintas, correr un lugar la desarma.
+      tiles: mixed.join('') === solution.join('') ? [...mixed.slice(1), mixed[0]] : mixed,
+    };
+  });
+  const flat = rounds.find((round) => unique(round.solution).length < 2);
+  if (flat) return { reason: `«${flat.word}» no se puede desordenar: necesita 2 letras distintas` };
+  return { model: shuffle ? shuffled(rounds, rng) : rounds };
 }
 
 export function buildWheel(activity: ActivityContent, { shuffle, rng }: BuildOptions): BuildResult<string[]> {

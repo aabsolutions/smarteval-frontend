@@ -1,5 +1,7 @@
 import { InputSignal, OutputEmitterRef, Type } from '@angular/core';
 import {
+  buildAnagram,
+  buildHangman,
   buildMatch,
   buildMemory,
   BuildOptions,
@@ -71,6 +73,22 @@ export const TEMPLATES: readonly GameTemplate[] = [
     scored: true,
     build: buildSort,
     load: () => import('./sort/sort-game.component').then((m) => m.SortGameComponent),
+  },
+  {
+    key: 'hangman',
+    label: 'Ahorcado',
+    description: 'Adivinar la palabra letra por letra',
+    scored: true,
+    build: buildHangman,
+    load: () => import('./hangman/hangman-game.component').then((m) => m.HangmanGameComponent),
+  },
+  {
+    key: 'anagram',
+    label: 'Anagrama',
+    description: 'Ordenar las letras para formar la palabra',
+    scored: true,
+    build: buildAnagram,
+    load: () => import('./anagram/anagram-game.component').then((m) => m.AnagramGameComponent),
   },
   {
     key: 'wheel',

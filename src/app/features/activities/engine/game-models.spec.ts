@@ -1,6 +1,6 @@
 import { mulberry32 } from '../../word-clouds/engine/word-cloud-layout';
 import { ActivityContent } from '../models/activity.model';
-import { buildMatch, buildQuiz, BuildResult, buildWheel } from './game-models';
+import { buildMatch, buildMemory, buildQuiz, BuildResult, buildSort, buildWheel } from './game-models';
 
 function modelOf<T>(result: BuildResult<T>): T {
   if ('reason' in result) throw new Error(result.reason);
@@ -81,6 +81,39 @@ describe('game-models', () => {
       const [board] = modelOf(buildMatch(pairs(2), { shuffle: true, rng: mulberry32(seed) }));
       expect(board.rights.every((card, row) => card.text === board.answers[board.lefts[row].id])).toBeFalse();
     }
+  });
+
+  it('memoria reparte cada par completo dentro de un mismo tablero', () => {
+    for (const count of [3, 8, 9, 100]) {
+      const boards = modelOf(buildMemory(pairs(count), options(false)));
+      expect(boards.flat().length).toBe(count * 2);
+      boards.forEach((board) => {
+        expect(board.length).toBeLessThanOrEqual(16);
+        const rights = board.filter((card) => card.side === 'B').map((card) => card.text).sort();
+        const lefts = board.filter((card) => card.side === 'A');
+        expect(lefts.map((card) => card.match!).sort()).toEqual(rights);
+        lefts.forEach((card) => expect(card.text).toBe(`L${card.ref}`));
+      });
+    }
+    expect('reason' in buildMemory(pairs(2), options())).toBeTrue();
+    expect('reason' in buildMemory({
+      contentType: 'pairs',
+      content: [{ left: 'x'.repeat(81), right: '1' }, { left: 'b', right: '2' }, { left: 'c', right: '3' }],
+    }, options())).toBeTrue();
+  });
+
+  it('ordenar usa las refs del backend y omite lo que está en todas las categorías', () => {
+    const { categories, rounds } = modelOf(buildSort({
+      contentType: 'groups',
+      content: [{ category: 'A', items: ['x', 'comun'] }, { category: 'B', items: ['comun', 'y'] }],
+    }, options(false)));
+    expect(categories).toEqual(['A', 'B']);
+    expect(rounds.flat().sort((a, b) => a.ref.localeCompare(b.ref))).toEqual([
+      { ref: '0:0', text: 'x', category: 'A' },
+      { ref: '1:1', text: 'y', category: 'B' },
+    ]);
+    expect('reason' in buildSort({ contentType: 'groups', content: [{ category: 'A', items: ['x'] }] }, options())).toBeTrue();
+    expect('reason' in buildSort(pairs(5), options())).toBeTrue();
   });
 
   it('explica por qué una plantilla no se puede usar', () => {

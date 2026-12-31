@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PlayAnswer } from '../engine/game-models';
 import { ActivityContent } from '../models/activity.model';
 import { ActivityPlayerComponent } from './activity-player.component';
 
@@ -66,6 +67,75 @@ describe('ActivityPlayerComponent', () => {
     button('Ver resultado').click();
     fixture.detectChanges();
     expect(root().textContent).toContain('1 / 2');
+  });
+
+  it('memoria: destapa, tapa lo que no coincide y registra cada par una vez', async () => {
+    const completed: PlayAnswer[][] = [];
+    fixture.componentInstance.completed.subscribe((value) => completed.push(value));
+    const pairs = [['Perú', 'Lima'], ['Chile', 'Santiago'], ['Cuba', 'La Habana']];
+    fixture.componentRef.setInput('activity', {
+      contentType: 'pairs',
+      content: pairs.map(([left, right]) => ({ left, right })),
+    });
+    fixture.componentRef.setInput('templateKey', 'memory');
+    fixture.detectChanges();
+    await start('app-memory-game');
+
+    const cards = () => Array.from(root().querySelectorAll<HTMLButtonElement>('.mm-card'));
+    const flip = (index: number) => {
+      cards()[index].click();
+      fixture.detectChanges();
+      return cards()[index].querySelector('.mm-text')!.textContent!.trim();
+    };
+    expect(root().textContent).not.toContain('Lima');
+
+    // Destapa todo para saber dónde está cada carta; los aciertos casuales también valen.
+    const position: Record<string, number> = {};
+    for (let i = 0; i < 6; i++) {
+      position[flip(i)] = i;
+      expect(root().querySelectorAll('.mm-card.is-open').length).toBeLessThanOrEqual(2);
+    }
+    expect(Object.keys(position).length).toBe(6);
+    for (const [left, right] of pairs) {
+      flip(position[left]);
+      flip(position[right]);
+    }
+    button('Ver resultado').click();
+    fixture.detectChanges();
+    expect(root().textContent).toContain('3 / 3');
+    expect(completed[0].map((a) => `${a.ref}=${a.values}`).sort()).toEqual(['0=Lima', '1=Santiago', '2=La Habana']);
+  });
+
+  it('ordenar: acepta cualquiera de las categorías válidas y el error previo no suma', async () => {
+    const completed: PlayAnswer[][] = [];
+    fixture.componentInstance.completed.subscribe((value) => completed.push(value));
+    fixture.componentRef.setInput('activity', {
+      contentType: 'groups',
+      content: [
+        { category: 'Frutas', items: ['tomate'] },
+        { category: 'Rojos', items: ['tomate'] },
+        { category: 'Animales', items: ['perro'] },
+      ],
+    });
+    fixture.componentRef.setInput('templateKey', 'sort');
+    fixture.detectChanges();
+    await start('app-sort-game');
+    for (const [chip, category] of [
+      ['tomate', 'Rojos'], ['tomate', 'Frutas'], ['perro', 'Rojos'], ['perro', 'Animales'],
+    ]) {
+      button(chip).click();
+      fixture.detectChanges();
+      button(category).click();
+      fixture.detectChanges();
+    }
+    button('Ver resultado').click();
+    fixture.detectChanges();
+    expect(root().textContent).toContain('2 / 3');
+    expect(completed[0]).toEqual([
+      { ref: '1:0', values: ['Rojos'] },
+      { ref: '0:0', values: ['Frutas'] },
+      { ref: '2:0', values: ['Rojos'] },
+    ]);
   });
 
   it('al cambiar de plantilla descarta la partida en curso', async () => {

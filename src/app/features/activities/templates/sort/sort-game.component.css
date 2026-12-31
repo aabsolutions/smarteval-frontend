@@ -1,0 +1,19 @@
+:host { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+.so-info { margin: 0; color: #475569; }
+.so-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; width: 100%; }
+.so-chip {
+  max-width: 100%; min-height: 48px; padding: 0.6rem 1rem; border: 3px solid #cbd5e1; border-radius: 12px; background: #ffffff; color: #0f172a;
+  font-size: clamp(0.95rem, 1.8vw, 1.3rem); overflow-wrap: anywhere; cursor: pointer;
+}
+.so-chip:hover { border-color: #2563eb; }
+.so-chip.is-selected { border-color: #2563eb; background: #dbeafe; }
+.so-message { min-height: 1.5em; margin: 0; font-size: 1.1rem; color: #334155; text-align: center; overflow-wrap: anywhere; }
+.so-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 45%), 1fr)); gap: 0.8rem; width: 100%; }
+.so-category {
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 0; min-height: 130px; padding: 0.8rem; border: 3px solid #94a3b8;
+  border-radius: 12px; background: #f8fafc; color: #0f172a; font-size: clamp(0.95rem, 1.8vw, 1.25rem); overflow-wrap: anywhere; cursor: pointer;
+}
+.so-category.is-target { border-style: dashed; border-color: #2563eb; }
+.so-placed { max-width: 100%; padding: 0.2rem 0.6rem; border-radius: 8px; background: #dcfce7; color: #14532d; font-size: 0.95rem; }
+.so-next { padding: 0.7rem 1.4rem; border: none; border-radius: 10px; background: #2563eb; color: #ffffff; font-weight: 600; cursor: pointer; }
+button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }

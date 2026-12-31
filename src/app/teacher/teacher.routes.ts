@@ -59,5 +59,17 @@ export const TEACHER_ROUTE: Route[] = [
     path: 'word-clouds/create',
     loadComponent: () => import('../features/word-clouds/pages/word-cloud-creator/word-cloud-creator.component').then(m => m.WordCloudCreatorComponent)
   },
+  {
+    path: 'activities',
+    loadComponent: () => import('../features/activities/pages/teacher-activities/teacher-activities.component').then(m => m.TeacherActivitiesComponent)
+  },
+  {
+    path: 'activities/create',
+    loadComponent: () => import('../features/activities/pages/activity-editor/activity-editor.component').then(m => m.ActivityEditorComponent)
+  },
+  {
+    path: 'activities/:id/edit',
+    loadComponent: () => import('../features/activities/pages/activity-editor/activity-editor.component').then(m => m.ActivityEditorComponent)
+  },
   { path: '**', component: Page404Component },
 ];

@@ -1,0 +1,26 @@
+.ed-panel { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1rem; padding: 1.1rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; }
+.ed-panel h2 { margin: 0; font-size: 1.1rem; color: #0f172a; }
+.ed-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; }
+.ed-row .ed-field { flex: 1 1 220px; }
+.ed-field { display: flex; flex-direction: column; gap: 0.3rem; color: #334155; }
+.ed-check { display: flex; align-items: center; gap: 0.4rem; color: #334155; cursor: pointer; }
+.ed-panel input[type='text'], .ed-panel input[type='number'], .ed-panel select, .ed-panel textarea {
+  width: 100%; min-width: 0; padding: 0.5rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #0f172a;
+}
+.ed-item { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 10px; }
+.ed-item legend { float: none; width: auto; margin: 0; padding: 0 0.4rem; font-size: 0.9rem; color: #475569; }
+.ed-line { display: flex; align-items: center; gap: 0.6rem; }
+.ed-thumb { max-width: 160px; border-radius: 8px; }
+.ed-bank { display: flex; flex-direction: column; gap: 0.5rem; max-height: 320px; overflow-y: auto; }
+.ed-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.8rem; }
+.ed-template { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 12px; color: #334155; cursor: pointer; }
+.ed-template input { align-self: flex-start; }
+.ed-template.is-active { border-color: #2563eb; background: #eff6ff; }
+.ed-template.is-off { background: #f8fafc; color: #64748b; cursor: not-allowed; }
+.ed-preview { padding: 1.2rem; border: 2px dashed #cbd5e1; border-radius: 12px; }
+.ed-error { color: #b91c1c; }
+.ed-hint { color: #475569; }
+.ed-btn { align-self: flex-start; padding: 0.5rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #334155; cursor: pointer; }
+.ed-btn--primary { border-color: #2563eb; background: #2563eb; color: #ffffff; }
+.ed-btn--danger { border-color: #fecaca; background: #fee2e2; color: #b91c1c; }
+.ed-btn:disabled { opacity: 0.5; cursor: not-allowed; }

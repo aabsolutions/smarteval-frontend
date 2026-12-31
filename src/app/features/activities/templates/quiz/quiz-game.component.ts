@@ -1,0 +1,93 @@
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { QuizRound } from '../../engine/game-models';
+import { GameComponent, GameProgress } from '../template-registry';
+
+@Component({
+  selector: 'app-quiz-game',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['./quiz-game.component.css'],
+  template: `
+    <p class="qz-count">Pregunta {{ index() + 1 }} de {{ model().length }}</p>
+    <h2 class="qz-statement">{{ round().statement }}</h2>
+    @if (round().imageUrl; as url) {
+      <img class="qz-image" [src]="url" alt="Imagen de la pregunta" />
+    }
+    @if (multiple()) {
+      <p class="qz-count">Elegí todas las correctas</p>
+    }
+
+    <div class="qz-options">
+      @for (option of round().options; track option) {
+        <button
+          type="button"
+          class="qz-option"
+          [class.is-selected]="selected().includes(option)"
+          [class.is-correct]="answered() && round().correct.includes(option)"
+          [class.is-wrong]="answered() && selected().includes(option) && !round().correct.includes(option)"
+          [attr.aria-pressed]="selected().includes(option)"
+          [disabled]="answered()"
+          (click)="choose(option)"
+        >
+          <span>{{ option }}</span>
+          @if (answered() && round().correct.includes(option)) { <span aria-label="Correcta">✔</span> }
+          @else if (answered() && selected().includes(option)) { <span aria-label="Incorrecta">✘</span> }
+        </button>
+      }
+    </div>
+
+    <div class="qz-footer" aria-live="polite">
+      @if (answered()) {
+        <strong>{{ isCorrect() ? '¡Correcto!' : 'Incorrecto' }}</strong>
+        <button type="button" class="qz-next" (click)="next()">{{ isLast() ? 'Ver resultado' : 'Siguiente' }}</button>
+      } @else if (multiple()) {
+        <button type="button" class="qz-next" [disabled]="selected().length === 0" (click)="confirm()">Confirmar</button>
+      }
+    </div>
+  `,
+})
+export class QuizGameComponent implements GameComponent {
+  readonly model = input.required<QuizRound[]>();
+  readonly progress = output<GameProgress>();
+  readonly finished = output<void>();
+
+  readonly index = signal(0);
+  readonly selected = signal<string[]>([]);
+  readonly answered = signal(false);
+  private score = 0;
+
+  readonly round = computed(() => this.model()[this.index()]);
+  readonly multiple = computed(() => this.round().correct.length > 1);
+  readonly isLast = computed(() => this.index() === this.model().length - 1);
+  readonly isCorrect = computed(() => {
+    const { correct } = this.round();
+    return this.selected().length === correct.length && correct.every((c) => this.selected().includes(c));
+  });
+
+  choose(option: string) {
+    if (this.answered()) return;
+    if (!this.multiple()) {
+      this.selected.set([option]);
+      this.confirm();
+      return;
+    }
+    this.selected.update((list) => (list.includes(option) ? list.filter((o) => o !== option) : [...list, option]));
+  }
+
+  confirm() {
+    if (this.answered() || this.selected().length === 0) return;
+    this.answered.set(true);
+    if (this.isCorrect()) this.score++;
+    this.progress.emit({ score: this.score, total: this.model().length });
+  }
+
+  next() {
+    if (this.isLast()) {
+      this.finished.emit();
+      return;
+    }
+    this.selected.set([]);
+    this.answered.set(false);
+    this.index.update((i) => i + 1);
+  }
+}

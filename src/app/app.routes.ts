@@ -91,5 +91,14 @@ export const APP_ROUTE: Route[] = [
       }
     ]
   },
+  {
+    // Full-screen, fuera del layout con sidebar: proyector del docente
+    path: 'activity/present/:id',
+    canActivate: [AuthGuard],
+    data: {
+      role: [Role.Teacher],
+    },
+    loadComponent: () => import('./features/activities/pages/activity-present/activity-present.component').then(c => c.ActivityPresentComponent)
+  },
   { path: '**', component: Page404Component },
 ];

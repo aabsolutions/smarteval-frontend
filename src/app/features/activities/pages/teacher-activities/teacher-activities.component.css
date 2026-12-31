@@ -1,0 +1,12 @@
+.al-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.al-header h1 { margin: 0; font-size: 1.4rem; color: #0f172a; }
+.al-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
+.al-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.1rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; }
+.al-card h3 { margin: 0; font-size: 1.05rem; color: #0f172a; overflow-wrap: anywhere; }
+.al-card p { margin: 0; font-size: 0.88rem; color: #475569; }
+.al-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-top: auto; padding-top: 0.4rem; }
+.al-error { color: #b91c1c; }
+.al-btn { padding: 0.42rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #334155; font-size: 0.88rem; text-decoration: none; cursor: pointer; }
+.al-btn--primary { border-color: #2563eb; background: #2563eb; color: #ffffff; }
+.al-btn--danger { border-color: #fecaca; background: #fee2e2; color: #b91c1c; }
+.al-btn:disabled { opacity: 0.5; cursor: default; }

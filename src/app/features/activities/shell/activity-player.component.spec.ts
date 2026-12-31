@@ -324,6 +324,42 @@ describe('ActivityPlayerComponent', () => {
     expect(completed[0]).toEqual([{ ref: '0', values: ['ñandú'] }, { ref: '1', values: ['gato'] }]);
   });
 
+  it('crucigrama: bloquea lo correcto, el error previo no suma y se puede revelar el resto', async () => {
+    const completed: PlayAnswer[][] = [];
+    fixture.componentInstance.completed.subscribe((value) => completed.push(value));
+    fixture.componentRef.setInput('activity', {
+      contentType: 'words',
+      content: [{ word: 'gato', hint: 'maúlla' }, { word: 'toro', hint: 'embiste' }, { word: 'sol', hint: 'brilla' }],
+    });
+    fixture.componentRef.setInput('templateKey', 'crossword');
+    fixture.detectChanges();
+    await start('app-crossword-game');
+    const fill = (hint: string, text: string) => {
+      const clue = Array.from(root().querySelectorAll<HTMLButtonElement>('.cw-clue')).find((b) => b.textContent!.includes(hint))!;
+      clue.click();
+      fixture.detectChanges();
+      type(text);
+      button('Comprobar').click();
+      fixture.detectChanges();
+    };
+
+    fill('maúlla', 'gato');
+    expect(root().querySelectorAll('.cw-cell.is-solved').length).toBe(4);
+    fill('embiste', 'xxxx');
+    expect(root().querySelectorAll('.cw-cell.is-wrong').length).toBeGreaterThan(0);
+    expect(root().querySelectorAll('.cw-cell.is-solved').length).toBe(4);
+    fill('embiste', 'toro');
+    expect(root().querySelectorAll('.cw-clue.is-solved').length).toBe(2);
+    button('Ver respuestas').click();
+    fixture.detectChanges();
+    button('Ver resultado').click();
+    fixture.detectChanges();
+    expect(root().textContent).toContain('1 / 3');
+    expect(completed[0].map((answer) => answer.ref)).toEqual(['0', '1']);
+    expect(completed[0][0].values).toEqual(['gato']);
+    expect(completed[0][1].values).not.toEqual(['toro']);
+  });
+
   it('al cambiar de plantilla descarta la partida en curso', async () => {
     await start('app-quiz-game');
     fixture.componentRef.setInput('templateKey', 'wheel');

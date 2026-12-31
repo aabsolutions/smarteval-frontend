@@ -1,0 +1,35 @@
+:host { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; width: 100%; }
+.cw-info { margin: 0; color: #475569; }
+.cw-current {
+  width: 100%; max-width: 760px; margin: 0; padding: 0.7rem 1rem; border-radius: 12px; background: #dbeafe; color: #0f172a;
+  font-size: clamp(1rem, 2.2vw, 1.5rem); text-align: center; overflow-wrap: anywhere;
+}
+/* Entra a lo ancho y a lo alto, y con pocas columnas los casilleros no se agigantan. */
+.cw-frame { container-type: inline-size; width: min(100%, calc(var(--cols) * 56px), calc(62vh * var(--cols) / var(--rows))); min-width: min(100%, calc(var(--cols) * 24px)); }
+.cw-grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 2px; }
+.cw-block { aspect-ratio: 1; }
+.cw-cell {
+  position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; aspect-ratio: 1; padding: 0; border: 1px solid #475569;
+  border-radius: 4px; background: #ffffff; color: #0f172a; font-size: calc(55cqw / var(--cols)); font-weight: 700; line-height: 1; cursor: pointer;
+}
+.cw-number { position: absolute; top: 4%; left: 6%; font-size: 0.45em; font-weight: 600; color: #475569; }
+.cw-cell.is-word { background: #dbeafe; }
+.cw-cell.is-solved { background: #dcfce7; color: #14532d; }
+.cw-cell.is-wrong { background: #fee2e2; color: #7f1d1d; text-decoration: underline; }
+.cw-cell.is-missed { background: #fef3c7; color: #78350f; }
+.cw-cell.is-active { box-shadow: inset 0 0 0 3px #2563eb; }
+.cw-message { min-height: 1.5em; margin: 0; font-size: 1.1rem; color: #334155; text-align: center; overflow-wrap: anywhere; }
+.cw-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; max-width: 640px; }
+.cw-key { min-width: 38px; min-height: 44px; padding: 0.2rem; border: 2px solid #94a3b8; border-radius: 9px; background: #ffffff; color: #0f172a; font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+.cw-key:hover { border-color: #2563eb; background: #dbeafe; }
+.cw-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.cw-btn { padding: 0.7rem 1.4rem; border: 2px solid #2563eb; border-radius: 10px; background: #ffffff; color: #1d4ed8; font-weight: 600; cursor: pointer; }
+.cw-btn.is-primary { background: #2563eb; color: #ffffff; }
+.cw-btn:disabled { opacity: 0.5; cursor: default; }
+.cw-clues { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; width: 100%; }
+.cw-list { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.cw-list h3 { margin: 0; font-size: 1.1rem; color: #0f172a; }
+.cw-clue { padding: 0.5rem 0.8rem; border: 2px solid transparent; border-radius: 9px; background: #f1f5f9; color: #0f172a; font-size: 1rem; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.cw-clue.is-active { border-color: #2563eb; background: #dbeafe; }
+.cw-clue.is-solved { background: #dcfce7; color: #14532d; }
+button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }

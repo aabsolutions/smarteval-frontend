@@ -317,6 +317,11 @@ export function letterKey(char: string): string {
   return upper === 'Ñ' ? upper : upper.normalize('NFD').replace(/\p{M}/gu, '');
 }
 
+/** Abecedario más las letras de otros alfabetos o números que use la actividad. */
+export function keyboardFor(used: string[]): string[] {
+  return [...ALPHABET, ...unique(used).filter((key) => !ALPHABET.includes(key)).sort()];
+}
+
 export function buildHangman(activity: ActivityContent, { shuffle, rng }: BuildOptions): BuildResult<HangmanModel> {
   if (activity.contentType !== 'words') return { reason: 'Necesita contenido de tipo Palabras' };
   if (activity.content.length === 0) return { reason: 'Agregá al menos una palabra' };
@@ -326,10 +331,9 @@ export function buildHangman(activity: ActivityContent, { shuffle, rng }: BuildO
     hint,
     cells: [...word.normalize('NFC')].map((char) => ({ char, key: /\p{L}/u.test(char) ? letterKey(char) : null })),
   }));
-  // Letras de otros alfabetos: se suman las de toda la actividad para no delatar una palabra.
-  const used = rounds.flatMap((round) => round.cells.flatMap((cell) => cell.key ?? []));
-  const extra = unique(used).filter((key) => !ALPHABET.includes(key)).sort();
-  return { model: { keys: [...ALPHABET, ...extra], rounds: shuffle ? shuffled(rounds, rng) : rounds } };
+  // Un solo teclado para toda la actividad: uno por palabra delataría sus letras.
+  const keys = keyboardFor(rounds.flatMap((round) => round.cells.flatMap((cell) => cell.key ?? [])));
+  return { model: { keys, rounds: shuffle ? shuffled(rounds, rng) : rounds } };
 }
 
 /** Las letras se mezclan siempre; `shuffle` solo decide el orden de las palabras. */

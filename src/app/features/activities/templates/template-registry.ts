@@ -13,6 +13,7 @@ import {
   buildWheel,
   PlayAnswer,
 } from '../engine/game-models';
+import { buildCrossword } from '../engine/crossword';
 import { buildWordSearch } from '../engine/word-search';
 import { ActivityContent } from '../models/activity.model';
 
@@ -116,6 +117,14 @@ export const TEMPLATES: readonly GameTemplate[] = [
     scored: true,
     build: buildWordSearch,
     load: () => import('./word-search/word-search-game.component').then((m) => m.WordSearchGameComponent),
+  },
+  {
+    key: 'crossword',
+    label: 'Crucigrama',
+    description: 'Completar las palabras a partir de sus pistas',
+    scored: true,
+    build: buildCrossword,
+    load: () => import('./crossword/crossword-game.component').then((m) => m.CrosswordGameComponent),
   },
   {
     key: 'wheel',

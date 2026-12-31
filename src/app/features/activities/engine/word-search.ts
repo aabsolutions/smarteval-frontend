@@ -30,6 +30,11 @@ const DIRECTIONS = [[0, 1], [1, 0], [1, 1], [-1, 1]];
 
 type Entry = Omit<HiddenWord, 'cells'>;
 
+/** Letras que ocupa una palabra en un tablero: mayúsculas, sin tildes, espacios ni guiones. */
+export function boardLetters(word: string): string {
+  return [...word.normalize('NFC')].filter((char) => /[\p{L}\p{N}]/u.test(char)).map(letterKey).join('');
+}
+
 /** Celdas entre dos extremos, o null si no están en línea recta o diagonal. */
 export function lineBetween(from: number, to: number, size: number): number[] | null {
   const rows = Math.floor(to / size) - Math.floor(from / size);
@@ -122,7 +127,7 @@ export function buildWordSearch(activity: ActivityContent, { shuffle, rng }: Bui
   const entries: Entry[] = activity.content.map(({ word }, i) => ({
     ref: `${i}`,
     word,
-    letters: [...word.normalize('NFC')].filter((char) => /[\p{L}\p{N}]/u.test(char)).map(letterKey).join(''),
+    letters: boardLetters(word),
   }));
   const seen = new Map<string, string>();
   for (const { word, letters } of entries) {

@@ -1,5 +1,5 @@
 import { InputSignal, OutputEmitterRef, Type } from '@angular/core';
-import { buildMatch, BuildOptions, buildQuiz, BuildResult, buildWheel } from '../engine/game-models';
+import { buildMatch, BuildOptions, buildQuiz, BuildResult, buildWheel, PlayAnswer } from '../engine/game-models';
 import { ActivityContent } from '../models/activity.model';
 
 export interface GameProgress {
@@ -14,6 +14,8 @@ export interface GameProgress {
 export interface GameComponent {
   model: InputSignal<any>;
   progress: OutputEmitterRef<GameProgress>;
+  /** Una vez por elemento, con la primera respuesta: es lo que corrige el servidor. */
+  answered: OutputEmitterRef<PlayAnswer>;
   finished: OutputEmitterRef<void>;
 }
 

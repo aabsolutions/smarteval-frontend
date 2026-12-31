@@ -54,7 +54,32 @@ export type SaveActivityPayload = ActivityContent & {
   settings: ActivitySettings;
 };
 
-export type Activity = SaveActivityPayload & { _id: string };
+/** Presente solo mientras el link está activo. */
+export interface ActivityShare {
+  slug: string;
+  showLeaderboard: boolean;
+  expiresAt?: string;
+}
+
+export interface SharePayload {
+  enabled: boolean;
+  showLeaderboard: boolean;
+  expiresAt: string | null;
+}
+
+export type Activity = SaveActivityPayload & { _id: string; share?: ActivityShare };
+
+export type PublicActivity = SaveActivityPayload & { showLeaderboard: boolean };
+
+export interface PlayScore {
+  score: number;
+  maxScore: number;
+  durationMs: number;
+}
+
+export type LeaderboardRow = PlayScore & { nickname: string };
+
+export type PlayResult = LeaderboardRow & { _id: string; finishedAt: string };
 
 export interface ActivitySummary {
   _id: string;
@@ -63,6 +88,7 @@ export interface ActivitySummary {
   templateKey: string;
   itemCount: number;
   updatedAt: string;
+  share?: ActivityShare;
 }
 
 export type ImportableType = 'questions' | 'pairs' | 'words';

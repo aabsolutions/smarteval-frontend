@@ -1,0 +1,16 @@
+.sh-panel { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1rem; padding: 1.1rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; color: #334155; }
+.sh-panel h2 { margin: 0; font-size: 1.1rem; color: #0f172a; overflow-wrap: anywhere; }
+.sh-panel p { margin: 0; }
+.sh-field { display: flex; flex-direction: column; gap: 0.3rem; max-width: 640px; }
+.sh-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.sh-check { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.sh-panel input[type='text'], .sh-panel input[type='date'] { flex: 1 1 240px; min-width: 0; padding: 0.5rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #0f172a; }
+.sh-panel input[type='date'] { flex: none; width: 200px; }
+.sh-scroll { overflow-x: auto; }
+.sh-scroll table { width: 100%; border-collapse: collapse; }
+.sh-scroll th, .sh-scroll td { padding: 0.5rem 0.7rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.sh-panel .sh-error, .sh-error { color: #b91c1c; }
+.sh-btn { display: inline-block; padding: 0.5rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #334155; text-decoration: none; cursor: pointer; }
+.sh-btn--primary { border-color: #2563eb; background: #2563eb; color: #ffffff; }
+.sh-btn--danger { border-color: #fecaca; background: #fee2e2; color: #b91c1c; }
+.sh-btn:disabled { opacity: 0.5; cursor: default; }

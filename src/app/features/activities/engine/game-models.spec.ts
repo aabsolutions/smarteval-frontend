@@ -47,6 +47,18 @@ describe('game-models', () => {
     tomato.forEach((round) => expect(round.options.length).toBe(2));
   });
 
+  it('cada ref apunta a su elemento aunque se mezcle todo', () => {
+    const activity = pairs(20);
+    modelOf(buildQuiz(activity, options())).forEach((round) => expect(round.statement).toBe(`L${round.ref}`));
+    modelOf(buildMatch(activity, options())).forEach((board) =>
+      board.lefts.forEach((card) => expect(card.text).toBe(`L${card.ref}`)));
+    const groups = modelOf(buildQuiz({
+      contentType: 'groups',
+      content: [{ category: 'A', items: ['x', 'comun'] }, { category: 'B', items: ['comun', 'y'] }],
+    }, options()));
+    expect(groups.map((round) => round.ref).sort()).toEqual(['0:0', '1:1']);
+  });
+
   it('sin mezclar respeta el orden del docente', () => {
     expect(modelOf(buildQuiz(pairs(5), options(false))).map((r) => r.statement)).toEqual(['L0', 'L1', 'L2', 'L3', 'L4']);
   });

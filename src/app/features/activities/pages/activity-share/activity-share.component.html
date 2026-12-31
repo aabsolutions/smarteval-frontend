@@ -1,0 +1,79 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <app-breadcrumb [title]="'Compartir actividad'" [items]="['Docente', 'Actividades']" [active_item]="'Compartir'"></app-breadcrumb>
+    </div>
+
+    <a class="sh-btn" routerLink="/teacher/activities">← Volver</a>
+    @if (error) { <p class="sh-error" role="alert">{{ error }}</p> }
+
+    @if (loaded) {
+      <div class="sh-panel">
+        <h2>{{ title }}</h2>
+        @if (share) {
+          <label class="sh-field">
+            Link para jugar sin cuenta
+            <span class="sh-line">
+              <input #linkInput type="text" readonly [value]="link" />
+              <button type="button" class="sh-btn" (click)="copy(linkInput)">Copiar</button>
+            </span>
+          </label>
+          @if (expired) { <p class="sh-error">El link venció. Cambiá la fecha para reactivarlo.</p> }
+        } @else {
+          <p>Cualquiera que tenga el link va a poder jugar, sin cuenta. No lo uses para evaluar: las respuestas viajan al navegador del jugador.</p>
+        }
+
+        <label class="sh-check"><input type="checkbox" name="board" [(ngModel)]="showLeaderboard" /> Mostrar los mejores puntajes a los jugadores</label>
+        <label class="sh-field">
+          Vence el (opcional)
+          <input type="date" name="expiry" [(ngModel)]="expiryDate" />
+        </label>
+
+        <div class="sh-line">
+          <button type="button" class="sh-btn sh-btn--primary" [disabled]="busy" (click)="save(true)">{{ share ? 'Guardar cambios' : 'Crear link' }}</button>
+          @if (share && !confirmingRevoke) {
+            <button type="button" class="sh-btn sh-btn--danger" (click)="confirmingRevoke = true">Revocar link</button>
+          }
+          @if (confirmingRevoke) {
+            <span class="sh-error">Este link deja de funcionar para siempre.</span>
+            <button type="button" class="sh-btn sh-btn--danger" [disabled]="busy" (click)="save(false)">Sí, revocar</button>
+            <button type="button" class="sh-btn" (click)="confirmingRevoke = false">Cancelar</button>
+          }
+        </div>
+        <p role="status">{{ message }}</p>
+      </div>
+
+      <div class="sh-panel">
+        <div class="sh-line"><h2>Resultados</h2><button type="button" class="sh-btn" (click)="loadResults()">Actualizar</button></div>
+        @if (results.length === 0) {
+          <p>Todavía no jugó nadie.</p>
+        } @else {
+          <p>Se muestran las últimas 200 partidas. Se borran solas a los 90 días.</p>
+          <div class="sh-scroll">
+            <table>
+              <thead><tr><th>Apodo</th><th>Puntaje</th><th>Tiempo</th><th>Fecha</th><th></th></tr></thead>
+              <tbody>
+                @for (result of results; track result._id) {
+                  <tr>
+                    <td>{{ result.nickname }}</td>
+                    <td>{{ result.score }}/{{ result.maxScore }}</td>
+                    <td>{{ result.durationMs / 1000 | number: '1.0-0' }} s</td>
+                    <td>{{ result.finishedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                    <td>
+                      @if (confirmingId === result._id) {
+                        <button type="button" class="sh-btn sh-btn--danger" [disabled]="busy" (click)="removePlayer(result._id)">Borrar todo de {{ result.nickname }}</button>
+                        <button type="button" class="sh-btn" (click)="confirmingId = null">Cancelar</button>
+                      } @else {
+                        <button type="button" class="sh-btn" (click)="confirmingId = result._id">Borrar</button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

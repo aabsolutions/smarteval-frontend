@@ -71,5 +71,9 @@ export const TEACHER_ROUTE: Route[] = [
     path: 'activities/:id/edit',
     loadComponent: () => import('../features/activities/pages/activity-editor/activity-editor.component').then(m => m.ActivityEditorComponent)
   },
+  {
+    path: 'activities/:id/share',
+    loadComponent: () => import('../features/activities/pages/activity-share/activity-share.component').then(m => m.ActivityShareComponent)
+  },
   { path: '**', component: Page404Component },
 ];

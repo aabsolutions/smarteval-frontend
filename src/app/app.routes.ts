@@ -100,5 +100,10 @@ export const APP_ROUTE: Route[] = [
     },
     loadComponent: () => import('./features/activities/pages/activity-present/activity-present.component').then(c => c.ActivityPresentComponent)
   },
+  {
+    // Link público: SIN AuthGuard a propósito, se juega sin cuenta
+    path: 'play/:slug',
+    loadComponent: () => import('./features/activities/pages/activity-public/activity-public.component').then(c => c.ActivityPublicComponent)
+  },
   { path: '**', component: Page404Component },
 ];

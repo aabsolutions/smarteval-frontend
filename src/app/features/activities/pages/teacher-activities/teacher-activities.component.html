@@ -21,6 +21,7 @@
         <article class="al-card">
           <h3>{{ activity.title }}</h3>
           <p>{{ templateLabel(activity.templateKey) }} · {{ contentLabels[activity.contentType] }} ({{ activity.itemCount }})</p>
+          @if (activity.share) { <p>Compartida por link</p> }
           <p>Modificada: {{ activity.updatedAt | date: 'dd/MM/yyyy' }}</p>
           <div class="al-actions">
             @if (confirmingId === activity._id) {
@@ -29,6 +30,7 @@
               <button type="button" class="al-btn" (click)="confirmingId = null">Cancelar</button>
             } @else {
               <a class="al-btn al-btn--primary" [routerLink]="['/activity/present', activity._id]">Proyectar</a>
+              <a class="al-btn" [routerLink]="['/teacher/activities', activity._id, 'share']">Compartir</a>
               <a class="al-btn" [routerLink]="['/teacher/activities', activity._id, 'edit']">Editar</a>
               <button type="button" class="al-btn" [disabled]="busy" (click)="duplicate(activity._id)">Duplicar</button>
               <button type="button" class="al-btn al-btn--danger" (click)="confirmingId = activity._id">Eliminar</button>

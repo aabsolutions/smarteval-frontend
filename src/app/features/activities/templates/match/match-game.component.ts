@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { MatchBoard, MatchCard } from '../../engine/game-models';
+import { MatchBoard, MatchCard, PlayAnswer } from '../../engine/game-models';
 import { GameComponent, GameProgress } from '../template-registry';
 
 /**
@@ -54,10 +54,11 @@ import { GameComponent, GameProgress } from '../template-registry';
 export class MatchGameComponent implements GameComponent {
   readonly model = input.required<MatchBoard[]>();
   readonly progress = output<GameProgress>();
+  readonly answered = output<PlayAnswer>();
   readonly finished = output<void>();
 
   readonly boardIndex = signal(0);
-  readonly left = signal<MatchCard | null>(null);
+  readonly left = signal<MatchBoard['lefts'][number] | null>(null);
   readonly right = signal<MatchCard | null>(null);
   readonly doneLefts = signal<number[]>([]);
   readonly doneRights = signal<number[]>([]);
@@ -72,7 +73,7 @@ export class MatchGameComponent implements GameComponent {
   private missed = new Set<number>();
   private score = 0;
 
-  pickLeft(card: MatchCard) {
+  pickLeft(card: MatchBoard['lefts'][number]) {
     this.left.set(this.left()?.id === card.id ? null : card);
     this.check();
   }
@@ -87,6 +88,7 @@ export class MatchGameComponent implements GameComponent {
     const right = this.right();
     if (!left || !right) return;
 
+    if (!this.missed.has(left.id)) this.answered.emit({ ref: left.ref, values: [right.text] });
     if (this.board().answers[left.id] === right.text) {
       this.doneLefts.update((ids) => [...ids, left.id]);
       this.doneRights.update((ids) => [...ids, right.id]);

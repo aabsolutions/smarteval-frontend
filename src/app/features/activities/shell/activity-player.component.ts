@@ -6,6 +6,7 @@ import {
   input,
   inputBinding,
   OnDestroy,
+  output,
   outputBinding,
   signal,
   untracked,
@@ -13,6 +14,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { mulberry32 } from '../../word-clouds/engine/word-cloud-layout';
+import { PlayAnswer } from '../engine/game-models';
 import { ActivityContent, ActivitySettings } from '../models/activity.model';
 import { findTemplate, GameProgress } from '../templates/template-registry';
 
@@ -61,6 +63,9 @@ export class ActivityPlayerComponent implements OnDestroy {
   readonly activity = input.required<ActivityContent>();
   readonly settings = input.required<ActivitySettings>();
   readonly templateKey = input.required<string>();
+  /** Se espera antes de cada partida; la usa el link público para registrarla. */
+  readonly beforeStart = input<() => Promise<void>>();
+  readonly completed = output<PlayAnswer[]>();
 
   readonly phase = signal<Phase>('ready');
   readonly progress = signal<GameProgress>({ score: 0, total: 0 });
@@ -72,6 +77,7 @@ export class ActivityPlayerComponent implements OnDestroy {
   readonly remaining = computed(() => Math.max(0, this.settings().timerSeconds - this.elapsed()));
 
   private host = viewChild.required('host', { read: ViewContainerRef });
+  private answers: PlayAnswer[] = [];
   private interval?: ReturnType<typeof setInterval>;
   /** Descarta la carga diferida de un juego si mientras tanto se eligió otro. */
   private run = 0;
@@ -96,13 +102,17 @@ export class ActivityPlayerComponent implements OnDestroy {
     if ('reason' in result) return this.fail(result.reason);
 
     try {
+      // El juego se descarga antes de registrar: el reloj del servidor no cuenta esa espera.
       const component = await template.load();
+      if (run !== this.run) return;
+      await this.beforeStart()?.();
       if (run !== this.run) return;
       this.phase.set('playing');
       this.host().createComponent(component, {
         bindings: [
           inputBinding('model', () => result.model),
           outputBinding<GameProgress>('progress', (value) => this.progress.set(value)),
+          outputBinding<PlayAnswer>('answered', (value) => this.answers.push(value)),
           outputBinding<void>('finished', () => this.finish(false)),
         ],
       });
@@ -125,6 +135,7 @@ export class ActivityPlayerComponent implements OnDestroy {
     this.stop();
     this.timedOut.set(timedOut);
     this.phase.set('finished');
+    this.completed.emit(this.answers);
   }
 
   private fail(message: string) {
@@ -141,6 +152,7 @@ export class ActivityPlayerComponent implements OnDestroy {
 
   private reset() {
     this.stop();
+    this.answers = [];
     this.progress.set({ score: 0, total: 0 });
     this.elapsed.set(0);
     this.timedOut.set(false);

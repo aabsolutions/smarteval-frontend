@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, OnDestroy, output, signal } from '@angular/core';
+import { PlayAnswer } from '../../engine/game-models';
 import { GameComponent, GameProgress } from '../template-registry';
 
 const SPIN_MS = 4000;
@@ -55,6 +56,7 @@ const COLORS = ['#1d4ed8', '#b91c1c', '#15803d', '#7e22ce', '#b45309', '#0f766e'
 export class WheelGameComponent implements GameComponent, OnDestroy {
   readonly model = input.required<string[]>();
   readonly progress = output<GameProgress>();
+  readonly answered = output<PlayAnswer>();
   readonly finished = output<void>();
 
   readonly radius = RADIUS;

@@ -29,6 +29,18 @@ export interface QuizRound {
   imageUrl?: string;
 }
 
+export interface TrueFalseRound {
+  ref: string;
+  statement: string;
+  /** Respuesta propuesta: el jugador dice si es correcta. */
+  candidate: string;
+  /** La pregunta ya era de verdadero/falso: se muestra el enunciado solo. */
+  isPlain: boolean;
+  isTrue: boolean;
+  correct: string[];
+  imageUrl?: string;
+}
+
 export interface MatchCard {
   id: number;
   text: string;
@@ -62,6 +74,31 @@ export interface SortModel {
   rounds: SortChip[][];
 }
 
+export interface HangmanRound {
+  ref: string;
+  word: string;
+  hint?: string;
+  /** `key` es la tecla que destapa la letra; null si se muestra desde el inicio. */
+  cells: { char: string; key: string | null }[];
+}
+
+export interface HangmanModel {
+  keys: string[];
+  rounds: HangmanRound[];
+}
+
+export interface AnagramRound {
+  ref: string;
+  word: string;
+  hint?: string;
+  /** Un espacio o guion queda fijo en su lugar; null es un hueco para una letra. */
+  cells: (string | null)[];
+  solution: string[];
+  tiles: string[];
+}
+
+export const ALPHABET: readonly string[] = [...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'];
+const MAX_BOXES = 50;
 const MAX_DISTRACTORS = 3;
 const MAX_BOARD_PAIRS = 6;
 const MAX_MEMORY_PAIRS = 8;
@@ -84,7 +121,7 @@ function unique(items: string[]): string[] {
 }
 
 /** Partes parejas: 7 elementos de a 6 son 3 + 4, no 6 + 1. */
-function evenChunks<T>(items: T[], max: number): T[][] {
+export function evenChunks<T>(items: T[], max: number): T[][] {
   const count = Math.ceil(items.length / max);
   return Array.from({ length: count }, (_, index) =>
     items.slice(Math.floor((index * items.length) / count), Math.floor(((index + 1) * items.length) / count)));
@@ -156,6 +193,32 @@ export function buildQuiz(activity: ActivityContent, { shuffle, rng }: BuildOpti
 
   if (rounds.length === 0) return { reason: 'Agregá al menos una pregunta' };
   return { model: shuffle ? shuffled(rounds, rng) : rounds };
+}
+
+/** Sale de las rondas del quiz: mismo contenido, mismas refs, una sola opción a la vista. */
+export function buildTrueFalse(activity: ActivityContent, options: BuildOptions): BuildResult<TrueFalseRound[]> {
+  const quiz = buildQuiz(activity, options);
+  if ('reason' in quiz) return quiz;
+  // Mitad y mitad: con una moneda por ronda puede salir casi todo verdadero.
+  const wantTrue = shuffled(quiz.model.map((_, i) => i % 2 === 0), options.rng);
+  return {
+    model: quiz.model.map(({ ref, statement, options: all, correct, imageUrl }, i) => {
+      const base = { ref, statement, correct, imageUrl };
+      const plain = all.find((option) => option.toLowerCase() === 'verdadero');
+      if (plain && all.length === 2 && all.some((option) => option.toLowerCase() === 'falso')) {
+        return { ...base, candidate: plain, isPlain: true, isTrue: correct.includes(plain) };
+      }
+      const wrong = all.filter((option) => !correct.includes(option));
+      const isTrue = wantTrue[i] || wrong.length === 0;
+      return { ...base, candidate: shuffled(isTrue ? correct : wrong, options.rng)[0], isPlain: false, isTrue };
+    }),
+  };
+}
+
+export function buildBox(activity: ActivityContent, options: BuildOptions): BuildResult<QuizRound[]> {
+  const quiz = buildQuiz(activity, options);
+  if ('model' in quiz && quiz.model.length > MAX_BOXES) return { reason: `Admite hasta ${MAX_BOXES} preguntas` };
+  return quiz;
 }
 
 /** Al azar puede salir cada par en su fila, con la solución a la vista: se corre un lugar. */
@@ -246,6 +309,55 @@ export function buildSort(activity: ActivityContent, { rng }: BuildOptions): Bui
       rounds: evenChunks(shuffled(chips, rng), MAX_SORT_CHIPS),
     },
   };
+}
+
+/** Tecla de una letra: mayúscula y sin tilde. La Ñ se conserva porque es otra letra. */
+export function letterKey(char: string): string {
+  const upper = char.normalize('NFC').toUpperCase();
+  return upper === 'Ñ' ? upper : upper.normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+/** Abecedario más las letras de otros alfabetos o números que use la actividad. */
+export function keyboardFor(used: string[]): string[] {
+  return [...ALPHABET, ...unique(used).filter((key) => !ALPHABET.includes(key)).sort()];
+}
+
+export function buildHangman(activity: ActivityContent, { shuffle, rng }: BuildOptions): BuildResult<HangmanModel> {
+  if (activity.contentType !== 'words') return { reason: 'Necesita contenido de tipo Palabras' };
+  if (activity.content.length === 0) return { reason: 'Agregá al menos una palabra' };
+  const rounds = activity.content.map(({ word, hint }, i) => ({
+    ref: `${i}`,
+    word,
+    hint,
+    cells: [...word.normalize('NFC')].map((char) => ({ char, key: /\p{L}/u.test(char) ? letterKey(char) : null })),
+  }));
+  // Un solo teclado para toda la actividad: uno por palabra delataría sus letras.
+  const keys = keyboardFor(rounds.flatMap((round) => round.cells.flatMap((cell) => cell.key ?? [])));
+  return { model: { keys, rounds: shuffle ? shuffled(rounds, rng) : rounds } };
+}
+
+/** Las letras se mezclan siempre; `shuffle` solo decide el orden de las palabras. */
+export function buildAnagram(activity: ActivityContent, { shuffle, rng }: BuildOptions): BuildResult<AnagramRound[]> {
+  if (activity.contentType !== 'words') return { reason: 'Necesita contenido de tipo Palabras' };
+  if (activity.content.length === 0) return { reason: 'Agregá al menos una palabra' };
+  const rounds = activity.content.map(({ word, hint }, i) => {
+    const chars = [...word.normalize('NFC').toUpperCase()];
+    const isFixed = (char: string) => /[' -]/.test(char);
+    const solution = chars.filter((char) => !isFixed(char));
+    const mixed = shuffled(solution, rng);
+    return {
+      ref: `${i}`,
+      word,
+      hint,
+      cells: chars.map((char) => (isFixed(char) ? char : null)),
+      solution,
+      // Al azar puede salir ya resuelta: con dos letras distintas, correr un lugar la desarma.
+      tiles: mixed.join('') === solution.join('') ? [...mixed.slice(1), mixed[0]] : mixed,
+    };
+  });
+  const flat = rounds.find((round) => unique(round.solution).length < 2);
+  if (flat) return { reason: `«${flat.word}» no se puede desordenar: necesita 2 letras distintas` };
+  return { model: shuffle ? shuffled(rounds, rng) : rounds };
 }
 
 export function buildWheel(activity: ActivityContent, { shuffle, rng }: BuildOptions): BuildResult<string[]> {

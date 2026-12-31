@@ -1,0 +1,13 @@
+:host { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+.cd-card {
+  display: flex; align-items: center; justify-content: center; width: min(100%, 460px); min-height: 280px; padding: 1.2rem; border: 4px solid #1d4ed8;
+  border-radius: 20px; background: #ffffff; color: #0f172a; font-size: clamp(1.3rem, 3.4vw, 2.4rem); font-weight: 700; text-align: center;
+  overflow-wrap: anywhere; box-shadow: 8px 8px 0 #bfdbfe;
+}
+.cd-card.is-empty { background: #2563eb; color: #ffffff; font-size: 4rem; }
+.cd-info { margin: 0; color: #475569; font-size: 1.1rem; }
+.cd-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.cd-btn { padding: 0.7rem 1.4rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; color: #334155; font-weight: 600; cursor: pointer; }
+.cd-btn.is-primary { border-color: #2563eb; background: #2563eb; color: #ffffff; }
+.cd-btn:disabled { opacity: 0.6; cursor: default; }
+button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }

@@ -1,0 +1,24 @@
+:host { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+.ws-info { margin: 0; color: #475569; }
+.ws-layout { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 1.2rem; width: 100%; }
+/* El tamaño de letra depende del ancho del tablero, no de la pantalla. */
+.ws-frame { container-type: inline-size; width: min(100%, 68vh); min-width: min(100%, 300px); }
+.ws-grid {
+  display: grid; grid-template-columns: repeat(var(--size), 1fr); gap: 1px; padding: 4px; border: 3px solid #94a3b8; border-radius: 12px;
+  background: #ffffff; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.ws-cell {
+  display: flex; align-items: center; justify-content: center; min-width: 0; aspect-ratio: 1; padding: 0; border: none; border-radius: 20%;
+  background: transparent; color: #0f172a; font-size: calc(58cqw / var(--size)); font-weight: 600; line-height: 1; cursor: pointer;
+}
+.ws-cell.is-found { background: #bbf7d0; color: #14532d; font-weight: 800; }
+.ws-cell.is-missed { background: #fee2e2; color: #7f1d1d; text-decoration: underline; }
+.ws-cell.is-active { background: #2563eb; color: #ffffff; }
+.ws-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.ws-word { padding: 0.35rem 0.8rem; border: 2px solid #cbd5e1; border-radius: 10px; background: #ffffff; color: #0f172a; font-size: clamp(0.95rem, 1.8vw, 1.25rem); overflow-wrap: anywhere; }
+.ws-word.is-found { border-color: #15803d; background: #dcfce7; color: #14532d; text-decoration: line-through; }
+.ws-message { min-height: 1.5em; margin: 0; font-size: 1.1rem; color: #334155; text-align: center; overflow-wrap: anywhere; }
+.ws-btn { padding: 0.7rem 1.4rem; border: 2px solid #2563eb; border-radius: 10px; background: #ffffff; color: #1d4ed8; font-weight: 600; cursor: pointer; }
+.ws-btn.is-primary { background: #2563eb; color: #ffffff; }
+button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.ws-cell:focus-visible { outline-offset: -3px; }

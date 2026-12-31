@@ -1,0 +1,1 @@
+var e={questions:"Preguntas",pairs:"Pares",groups:"Categor\xEDas",words:"Palabras",items:"Lista simple"};function t(s,a){let r=Array.isArray(s)?s[0]:s;return typeof r=="string"&&r?r:a}export{e as a,t as b};

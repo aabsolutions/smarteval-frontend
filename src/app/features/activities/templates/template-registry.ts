@@ -1,5 +1,14 @@
 import { InputSignal, OutputEmitterRef, Type } from '@angular/core';
-import { buildMatch, BuildOptions, buildQuiz, BuildResult, buildWheel, PlayAnswer } from '../engine/game-models';
+import {
+  buildMatch,
+  buildMemory,
+  BuildOptions,
+  buildQuiz,
+  BuildResult,
+  buildSort,
+  buildWheel,
+  PlayAnswer,
+} from '../engine/game-models';
 import { ActivityContent } from '../models/activity.model';
 
 export interface GameProgress {
@@ -46,6 +55,22 @@ export const TEMPLATES: readonly GameTemplate[] = [
     scored: true,
     build: buildMatch,
     load: () => import('./match/match-game.component').then((m) => m.MatchGameComponent),
+  },
+  {
+    key: 'memory',
+    label: 'Memoria',
+    description: 'Encontrar las parejas dando vuelta cartas',
+    scored: true,
+    build: buildMemory,
+    load: () => import('./memory/memory-game.component').then((m) => m.MemoryGameComponent),
+  },
+  {
+    key: 'sort',
+    label: 'Ordenar por categorías',
+    description: 'Llevar cada elemento a su categoría',
+    scored: true,
+    build: buildSort,
+    load: () => import('./sort/sort-game.component').then((m) => m.SortGameComponent),
   },
   {
     key: 'wheel',

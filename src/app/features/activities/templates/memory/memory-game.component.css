@@ -1,0 +1,16 @@
+:host { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+.mm-info { margin: 0; color: #475569; }
+.mm-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 28%), 1fr)); gap: 0.7rem; width: 100%; }
+.mm-card {
+  display: flex; align-items: center; justify-content: center; min-height: 110px; padding: 0.5rem; border: 3px solid #1d4ed8; border-radius: 12px;
+  background: #2563eb; color: #ffffff; font-size: clamp(0.85rem, 1.6vw, 1.2rem); text-align: center; cursor: pointer;
+}
+.mm-text { min-width: 0; overflow-wrap: anywhere; }
+.mm-back { font-size: 1.6rem; font-weight: 700; }
+.mm-card.is-open { background: #dbeafe; color: #0f172a; }
+/* Borde doble además del color: distingue los dos lados sin depender del tono. */
+.mm-card.is-open.is-b { border-style: double; border-width: 6px; background: #fef3c7; border-color: #b45309; }
+.mm-card.is-done { border: 3px dashed #15803d; background: #dcfce7; color: #14532d; cursor: default; }
+.mm-message { min-height: 1.5em; margin: 0; font-size: 1.1rem; color: #334155; text-align: center; overflow-wrap: anywhere; }
+.mm-next { padding: 0.7rem 1.4rem; border: none; border-radius: 10px; background: #2563eb; color: #ffffff; font-weight: 600; cursor: pointer; }
+button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }

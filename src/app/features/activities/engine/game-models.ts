@@ -41,8 +41,34 @@ export interface MatchBoard {
   answers: Record<number, string>;
 }
 
+export interface MemoryCard {
+  id: number;
+  text: string;
+  side: 'A' | 'B';
+  /** Solo en el lado A: elemento al que corresponde y texto de su pareja. */
+  ref?: string;
+  match?: string;
+}
+
+export interface SortChip {
+  ref: string;
+  text: string;
+  category: string;
+}
+
+export interface SortModel {
+  categories: string[];
+  /** Tandas: con muchos elementos no entran todos en pantalla. */
+  rounds: SortChip[][];
+}
+
 const MAX_DISTRACTORS = 3;
 const MAX_BOARD_PAIRS = 6;
+const MAX_MEMORY_PAIRS = 8;
+const MIN_MEMORY_PAIRS = 3;
+const MAX_CARD_TEXT = 80;
+const MAX_SORT_CATEGORIES = 8;
+const MAX_SORT_CHIPS = 12;
 
 export function shuffled<T>(items: readonly T[], rng: Rng): T[] {
   const result = [...items];
@@ -55,6 +81,13 @@ export function shuffled<T>(items: readonly T[], rng: Rng): T[] {
 
 function unique(items: string[]): string[] {
   return [...new Set(items)];
+}
+
+/** Partes parejas: 7 elementos de a 6 son 3 + 4, no 6 + 1. */
+function evenChunks<T>(items: T[], max: number): T[][] {
+  const count = Math.ceil(items.length / max);
+  return Array.from({ length: count }, (_, index) =>
+    items.slice(Math.floor((index * items.length) / count), Math.floor(((index + 1) * items.length) / count)));
 }
 
 function withDistractors(correct: string, pool: string[], rng: Rng): string[] {
@@ -147,7 +180,11 @@ function toPairs(activity: ActivityContent): BuildResult<PairItem[]> {
   }
 }
 
-export function buildMatch(activity: ActivityContent, { shuffle, rng }: BuildOptions): BuildResult<MatchBoard[]> {
+/** Pares con su ref, sin ambigüedades que dejen un tablero sin solución. */
+function playablePairs(
+  activity: ActivityContent,
+  { shuffle, rng }: BuildOptions,
+): BuildResult<(PairItem & { ref: string })[]> {
   const result = toPairs(activity);
   if ('reason' in result) return result;
   if (unique(result.model.map((pair) => pair.right)).length < 2) {
@@ -159,20 +196,56 @@ export function buildMatch(activity: ActivityContent, { shuffle, rng }: BuildOpt
   }
 
   const withRefs = result.model.map((pair, i) => ({ ...pair, ref: `${i}` }));
-  const pairs = shuffle ? shuffled(withRefs, rng) : withRefs;
-  // Tableros parejos: 7 pares son 4 + 3, no 6 + 1.
-  const boardCount = Math.ceil(pairs.length / MAX_BOARD_PAIRS);
-  const boards = Array.from({ length: boardCount }, (_, index) => {
-    const start = Math.floor((index * pairs.length) / boardCount);
-    const end = Math.floor(((index + 1) * pairs.length) / boardCount);
-    const slice = pairs.slice(start, end);
-    return {
-      lefts: slice.map((pair, id) => ({ id, text: pair.left, ref: pair.ref })),
-      rights: misaligned(shuffled(slice.map((pair, id) => ({ id, text: pair.right })), rng)),
-      answers: Object.fromEntries(slice.map((pair, id) => [id, pair.right])),
-    };
-  });
+  return { model: shuffle ? shuffled(withRefs, rng) : withRefs };
+}
+
+export function buildMatch(activity: ActivityContent, options: BuildOptions): BuildResult<MatchBoard[]> {
+  const result = playablePairs(activity, options);
+  if ('reason' in result) return result;
+  const boards = evenChunks(result.model, MAX_BOARD_PAIRS).map((slice) => ({
+    lefts: slice.map((pair, id) => ({ id, text: pair.left, ref: pair.ref })),
+    rights: misaligned(shuffled(slice.map((pair, id) => ({ id, text: pair.right })), options.rng)),
+    answers: Object.fromEntries(slice.map((pair, id) => [id, pair.right])),
+  }));
   return { model: boards };
+}
+
+/** Las cartas se mezclan siempre: en orden, cada pareja quedaría una al lado de la otra. */
+export function buildMemory(activity: ActivityContent, options: BuildOptions): BuildResult<MemoryCard[][]> {
+  const result = playablePairs(activity, options);
+  if ('reason' in result) return result;
+  const pairs = result.model;
+  if (pairs.length < MIN_MEMORY_PAIRS) return { reason: `Necesita al menos ${MIN_MEMORY_PAIRS} parejas` };
+  if (pairs.some((pair) => pair.left.length > MAX_CARD_TEXT || pair.right.length > MAX_CARD_TEXT)) {
+    return { reason: `Los textos pueden tener hasta ${MAX_CARD_TEXT} caracteres para entrar en una carta` };
+  }
+  const boards = evenChunks(pairs, MAX_MEMORY_PAIRS).map((slice) =>
+    shuffled(
+      slice.flatMap(({ left, right, ref }): Omit<MemoryCard, 'id'>[] => [
+        { text: left, side: 'A', ref, match: right },
+        { text: right, side: 'B' },
+      ]),
+      options.rng,
+    ).map((card, id) => ({ ...card, id })));
+  return { model: boards };
+}
+
+/** Los elementos se mezclan siempre: en orden, vendrían ya agrupados por categoría. */
+export function buildSort(activity: ActivityContent, { rng }: BuildOptions): BuildResult<SortModel> {
+  if (activity.contentType !== 'groups') return { reason: 'Necesita contenido de tipo Categorías' };
+  const groups = activity.content;
+  if (groups.length > MAX_SORT_CATEGORIES) return { reason: `Admite hasta ${MAX_SORT_CATEGORIES} categorías` };
+  const chips = groups.flatMap(({ category, items }, g) =>
+    items.flatMap((text, i) =>
+      // Si está en todas las categorías no hay nada que ordenar; el backend omite los mismos.
+      groups.every((other) => other.items.includes(text)) ? [] : [{ ref: `${g}:${i}`, text, category }]));
+  if (groups.length < 2 || chips.length === 0) return { reason: 'Necesita al menos 2 categorías distintas' };
+  return {
+    model: {
+      categories: groups.map((group) => group.category),
+      rounds: evenChunks(shuffled(chips, rng), MAX_SORT_CHIPS),
+    },
+  };
 }
 
 export function buildWheel(activity: ActivityContent, { shuffle, rng }: BuildOptions): BuildResult<string[]> {

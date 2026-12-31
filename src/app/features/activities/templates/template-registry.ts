@@ -13,6 +13,7 @@ import {
   buildWheel,
   PlayAnswer,
 } from '../engine/game-models';
+import { buildWordSearch } from '../engine/word-search';
 import { ActivityContent } from '../models/activity.model';
 
 export interface GameProgress {
@@ -107,6 +108,14 @@ export const TEMPLATES: readonly GameTemplate[] = [
     scored: true,
     build: buildAnagram,
     load: () => import('./anagram/anagram-game.component').then((m) => m.AnagramGameComponent),
+  },
+  {
+    key: 'wordsearch',
+    label: 'Sopa de letras',
+    description: 'Encontrar las palabras escondidas',
+    scored: true,
+    build: buildWordSearch,
+    load: () => import('./word-search/word-search-game.component').then((m) => m.WordSearchGameComponent),
   },
   {
     key: 'wheel',

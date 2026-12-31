@@ -97,7 +97,7 @@ export interface AnagramRound {
   tiles: string[];
 }
 
-const ALPHABET = [...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'];
+export const ALPHABET: readonly string[] = [...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'];
 const MAX_BOXES = 50;
 const MAX_DISTRACTORS = 3;
 const MAX_BOARD_PAIRS = 6;
@@ -121,7 +121,7 @@ function unique(items: string[]): string[] {
 }
 
 /** Partes parejas: 7 elementos de a 6 son 3 + 4, no 6 + 1. */
-function evenChunks<T>(items: T[], max: number): T[][] {
+export function evenChunks<T>(items: T[], max: number): T[][] {
   const count = Math.ceil(items.length / max);
   return Array.from({ length: count }, (_, index) =>
     items.slice(Math.floor((index * items.length) / count), Math.floor(((index + 1) * items.length) / count)));

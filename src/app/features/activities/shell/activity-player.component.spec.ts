@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PlayAnswer } from '../engine/game-models';
+import { lineBetween } from '../engine/word-search';
 import { ActivityContent } from '../models/activity.model';
 import { ActivityPlayerComponent } from './activity-player.component';
 
@@ -269,6 +270,58 @@ describe('ActivityPlayerComponent', () => {
     button('Mezclar de nuevo').click();
     fixture.detectChanges();
     expect(root().textContent).toContain('Quedan 3');
+  });
+
+  it('sopa de letras: se encuentra arrastrando o tocando los extremos, y se puede revelar el resto', async () => {
+    const completed: PlayAnswer[][] = [];
+    fixture.componentInstance.completed.subscribe((value) => completed.push(value));
+    fixture.componentRef.setInput('activity', { contentType: 'words', content: [{ word: 'ñandú' }, { word: 'gato' }, { word: 'perro' }] });
+    fixture.componentRef.setInput('templateKey', 'wordsearch');
+    fixture.detectChanges();
+    await start('app-word-search-game');
+
+    const cells = Array.from(root().querySelectorAll<HTMLButtonElement>('.ws-cell'));
+    const size = Math.sqrt(cells.length);
+    const ends = (letters: string) => {
+      for (let a = 0; a < cells.length; a++) {
+        for (let b = 0; b < cells.length; b++) {
+          const line = lineBetween(a, b, size);
+          if (line?.length === letters.length && line.map((i) => cells[i].textContent!.trim()).join('') === letters) {
+            return [cells[a], cells[b]];
+          }
+        }
+      }
+      throw new Error(`${letters} no está en el tablero`);
+    };
+
+    const [first, last] = ends('ÑANDU');
+    first.click();
+    last.click();
+    fixture.detectChanges();
+    expect(root().querySelectorAll('.ws-word.is-found').length).toBe(1);
+
+    const [from, to] = ends('GATO');
+    root().querySelector('.ws-grid')!.scrollIntoView({ block: 'center' });
+    const pointer = (type: string, target: Element, at: Element) => {
+      const box = at.getBoundingClientRect();
+      target.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, buttons: 1, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2,
+      }));
+    };
+    // En táctil el navegador manda todos los eventos a la celda donde empezó el gesto.
+    pointer('pointerdown', from, from);
+    pointer('pointermove', from, to);
+    pointer('pointerup', from, to);
+    fixture.detectChanges();
+    expect(root().querySelectorAll('.ws-word.is-found').length).toBe(2);
+
+    button('Mostrar las que faltan').click();
+    fixture.detectChanges();
+    expect(root().querySelectorAll('.ws-cell.is-missed').length).toBeGreaterThan(0);
+    button('Ver resultado').click();
+    fixture.detectChanges();
+    expect(root().textContent).toContain('2 / 3');
+    expect(completed[0]).toEqual([{ ref: '0', values: ['ñandú'] }, { ref: '1', values: ['gato'] }]);
   });
 
   it('al cambiar de plantilla descarta la partida en curso', async () => {

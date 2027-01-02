@@ -101,6 +101,19 @@ export const APP_ROUTE: Route[] = [
     loadComponent: () => import('./features/activities/pages/activity-present/activity-present.component').then(c => c.ActivityPresentComponent)
   },
   {
+    path: 'activity/host/:id',
+    canActivate: [AuthGuard],
+    data: {
+      role: [Role.Teacher],
+    },
+    loadComponent: () => import('./features/activities/live/activity-host.component').then(c => c.ActivityHostComponent)
+  },
+  {
+    path: 'activity/live',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./features/activities/live/activity-live.component').then(c => c.ActivityLiveComponent)
+  },
+  {
     // Link público: SIN AuthGuard a propósito, se juega sin cuenta
     path: 'play/:slug',
     loadComponent: () => import('./features/activities/pages/activity-public/activity-public.component').then(c => c.ActivityPublicComponent)

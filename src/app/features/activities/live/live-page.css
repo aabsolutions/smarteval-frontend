@@ -1,0 +1,23 @@
+:host { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; min-height: 100vh; padding: 1.2rem 1rem; background: #f1f5f9; color: #334155; }
+h1 { margin: 0; font-size: clamp(1.3rem, 3.5vw, 2rem); color: #0f172a; text-align: center; overflow-wrap: anywhere; }
+h2 { margin: 0; font-size: 1.2rem; color: #0f172a; }
+p { margin: 0; }
+.lv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; width: 100%; font-size: 1.1rem; }
+.lv-stage { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; width: min(100%, 1000px); }
+.lv-panel { display: flex; flex-direction: column; gap: 0.9rem; width: min(100%, 480px); padding: 1.4rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; }
+.lv-panel input { width: 100%; padding: 0.8rem; border: 2px solid #cbd5e1; border-radius: 10px; background: #ffffff; color: #0f172a; font-size: 1.8rem; letter-spacing: 0.3em; text-align: center; }
+.lv-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
+.lv-btn { padding: 0.7rem 1.3rem; border: 2px solid #cbd5e1; border-radius: 10px; background: #ffffff; color: #334155; font-size: 1.05rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+.lv-btn.is-primary, .lv-btn.is-active { border-color: #2563eb; background: #2563eb; color: #ffffff; }
+.lv-btn:disabled { opacity: 0.5; cursor: default; }
+.lv-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.lv-pin { font-size: clamp(3rem, 12vw, 7rem); font-weight: 800; line-height: 1; letter-spacing: 0.08em; color: #0f172a; }
+.lv-timer { font-size: 2rem; font-weight: 800; color: #0f172a; }
+.lv-timer.is-low { color: #b91c1c; }
+.lv-chip { padding: 0.4rem 0.9rem; border-radius: 999px; background: #dbeafe; color: #1e3a8a; font-weight: 600; }
+.lv-chip.is-offline { background: #e2e8f0; color: #475569; }
+.lv-result { font-size: 1.5rem; font-weight: 700; color: #0f172a; text-align: center; }
+.lv-error { color: #b91c1c; text-align: center; }
+.lv-ranking { display: flex; flex-direction: column; gap: 0.4rem; width: min(100%, 480px); margin: 0; padding: 0; list-style: none; }
+.lv-ranking li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 1rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 1.1rem; overflow-wrap: anywhere; }
+.lv-ranking.is-final li:nth-child(-n + 3) { border: 2px solid #f59e0b; font-size: 1.35rem; font-weight: 700; }

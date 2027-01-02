@@ -311,6 +311,20 @@
         "STUDENT"
       ],
       "submenu": []
+    },
+    {
+      "path": "/activity/live",
+      "title": "Actividad en vivo",
+      "iconType": "material-icons-outlined",
+      "icon": "extension",
+      "class": "",
+      "groupTitle": false,
+      "badge": "",
+      "badgeClass": "",
+      "role": [
+        "STUDENT"
+      ],
+      "submenu": []
     }
   ]
 }
